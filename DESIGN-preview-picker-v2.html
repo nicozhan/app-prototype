@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计稿 v2 · 新建步骤的原料选项位置</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#1b2330;--body:#495264;--muted:#8b929b;--line:#e6eaf0;--line2:#eef1f5;
+  --accent:#1f6feb;--accent-soft:#eef4ff;--accent-line:#bcd4fb;--bg:#f4f6f9;
+}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{width:min(1240px,calc(100% - 48px));margin:0 auto}
+.sp{flex:1}
+
+/* ---------- 顶部 ---------- */
+.top{background:#fff;border-bottom:1px solid var(--line);padding:32px 0 24px}
+.badge{display:inline-block;font-size:11px;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--accent-line);border-radius:999px;padding:2px 9px;line-height:1.7}
+h1{font-size:23px;font-weight:600;letter-spacing:-.3px;margin:12px 0 7px}
+.sub{margin:0;font-size:13px;color:var(--body)}
+
+section{padding:26px 0 0}
+h2{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;margin:0 0 14px}
+h2 i{display:grid;place-items:center;flex:0 0 auto;width:20px;height:20px;border-radius:6px;
+  background:#1b2330;color:#fff;font-style:normal;font-size:11px;font-weight:500}
+.lead{margin:-6px 0 14px;font-size:12.5px;color:var(--muted)}
+
+/* ---------- A 现状示意 ---------- */
+.fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px}
+.fig-top{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;color:var(--muted)}
+.fig-top b{color:var(--ink);font-weight:500;font-size:12.5px}
+.diag{display:grid;grid-template-columns:248px minmax(0,1fr) 448px;gap:10px;height:132px}
+.dcol{position:relative;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;overflow:hidden}
+.dcol .dh{height:26px;border-bottom:1px solid var(--line2);display:flex;align-items:center;
+  padding:0 9px;font-size:10.5px;color:var(--muted);background:#fff}
+.dcol .db{padding:8px}
+.dline{height:9px;border-radius:3px;background:#e9edf3;margin-bottom:6px}
+.dline.w70{width:70%}.dline.w50{width:50%}
+.dplus{margin-top:8px;height:54px;border:1px dashed #cfd8e4;border-radius:7px}
+.dcard{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dcard span{height:34px;border:1px solid #dfe6ef;border-radius:6px;background:#fff}
+.dcard span:nth-child(2){border-color:#e7b4ae;background:#fdf3f2}
+.dbad{position:absolute;right:8px;bottom:8px;font-size:10px;color:#b4453c;background:#fdf0ef;
+  border:1px solid #f0cfcb;border-radius:5px;padding:1px 6px;line-height:1.6}
+.darrow{position:absolute;left:calc(248px + 4px);top:-13px;font-size:10.5px;color:#b4453c}
+
+/* ---------- B 三方案 ---------- */
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.opt{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;
+  flex-direction:column;gap:12px}
+.opt.rec{border-color:var(--accent-line);box-shadow:0 0 0 3px rgba(31,111,235,.06)}
+.opt-h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500}
+.opt-h .k{font-size:11px;color:var(--muted);font-weight:400}
+.opt-h .rec-tag{margin-left:auto;font-size:10.5px;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--accent-line);border-radius:5px;padding:1px 6px;line-height:1.6;font-weight:400}
+.opt p{margin:0;font-size:12px;line-height:1.75;color:var(--body)}
+.opt .pm{font-size:11.5px;color:var(--muted);line-height:1.8}
+.opt .pm b{color:#3f7a4a;font-weight:500}
+.opt .pm i{color:#b4453c;font-style:normal}
+
+/* mini 示意 */
+.mini{position:relative;height:146px;border-radius:9px;background:#f7f9fc;border:1px solid var(--line);
+  overflow:hidden;padding:8px}
+.m-hd{height:14px;background:#fff;border:1px solid var(--line2);border-radius:4px;margin-bottom:6px}
+.m-b{display:grid;grid-template-columns:56px minmax(0,1fr) 74px;gap:5px;height:calc(100% - 20px)}
+.m-c{border:1px solid var(--line2);border-radius:5px;background:#fff;position:relative;overflow:hidden}
+.m-c .t{height:8px;margin:6px 6px 4px;border-radius:2px;background:#e9edf3;width:60%}
+.m-c .l{height:5px;margin:4px 6px;border-radius:2px;background:#eef1f6}
+.m-c .l.s{width:72%}
+.m-list{position:absolute;left:5px;right:5px;bottom:5px;top:50%;border:1px solid var(--accent-line);
+  border-radius:5px;background:var(--accent-soft);padding:3px}
+.m-list .r{height:9px;margin-bottom:3px;border-radius:2px;background:#fff;border:1px solid #dbe8fd}
+.mini .float{position:absolute;left:52px;top:30px;width:96px;background:#fff;border:1px solid var(--line);
+  border-radius:6px;box-shadow:0 8px 20px rgba(15,23,42,.14);padding:4px;z-index:2}
+.mini .float .r{height:8px;margin-bottom:3px;border-radius:2px;background:#eef1f6}
+.mini .float .r:first-child{background:#e4edfc}
+.m-full{position:absolute;left:8px;top:24px;bottom:8px;width:56px;background:var(--accent-soft);
+  border:1px solid var(--accent-line);border-radius:5px;padding:4px;z-index:2}
+.m-full .back{height:7px;width:100%;border-radius:2px;background:#c9dcfb;margin-bottom:4px}
+.m-full .r{height:6px;margin-bottom:3px;border-radius:2px;background:#fff;border:1px solid #dbe8fd}
+.m-full .r:nth-child(3){background:#e4edfc}
+
+/* ---------- C 原型 ---------- */
+.proto-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.proto-bar .st{color:var(--ink)}
+.proto-bar .st b{font-weight:500}
+.btn-s{height:26px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:6px;
+  font-size:11.5px;color:var(--body);cursor:pointer;font-family:inherit}
+.btn-s:hover{border-color:#cfd8e4;color:var(--ink)}
+
+.pvbox{width:100%;height:700px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 18px 48px rgba(15,23,42,.10);display:flex;flex-direction:column;overflow:hidden}
+.pvhd{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;flex:0 0 auto;
+  border-bottom:1px solid var(--line)}
+.pvhd .id{display:flex;align-items:baseline;gap:8px;min-width:0}
+.pvhd .id b{font-size:14px;font-weight:500}
+.pvhd .id span{font-size:11.5px;color:var(--muted)}
+.pvhd .spec{display:flex;gap:6px}
+.pvhd .spec i{font-style:normal;font-size:11.5px;color:var(--body);background:#f4f7fb;
+  border:1px solid var(--line2);border-radius:7px;padding:2px 8px}
+.pvhd button,.pane-h button,.pk-h button,.ops button{font-family:inherit;cursor:pointer;
+  border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--body);font-size:11.5px;
+  height:26px;padding:0 9px}
+.pvhd button:hover,.pane-h button:hover{border-color:#cfd8e4;color:var(--ink)}
+.pvhd button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.pvhd button.ghost:hover{background:#f4f7fb;color:var(--ink)}
+
+.pvb{flex:1;min-height:0;display:grid;grid-template-columns:248px minmax(0,1fr) 448px}
+.pane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.pane:last-child{border-right:0}
+.pane-h{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px;flex:0 0 auto;
+  font-size:12px;color:var(--ink)}
+.pane-h .cnt{font-size:11px;color:var(--muted);background:#f4f7fb;border-radius:5px;padding:0 6px;
+  line-height:17px}
+.pane-h .sp{flex:1}
+.pane-h button{height:26px}
+.pane-b{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 10px 10px}
+
+/* 空态加号 */
+.pvadd{flex:0 0 auto;height:96px;margin:2px 0 0;display:flex;align-items:center;justify-content:center;
+  border:1px dashed #d3dae4;border-radius:10px;color:#a9b2bf;font-size:19px;cursor:pointer;background:#fbfcfe}
+.pvadd:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* 步骤 */
+.steps{overflow:auto;flex:0 0 auto}
+.steps.shrink{flex:1 1 auto;min-height:0;max-height:42%}
+.step{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;
+  padding:8px 9px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.step:hover{background:#f7f8fa}
+.step.on{background:var(--accent-soft)}
+.sq{width:18px;height:18px;border-radius:5px;background:#f0f3f8;color:var(--muted);font-size:10.5px;
+  display:grid;place-items:center}
+.step.on .sq{background:#fff;color:var(--accent)}
+.lb{min-width:0}
+.lb b{display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;line-height:1.5}
+.lb span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.step.on .lb{padding-right:56px}
+.ops{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:flex;gap:1px;
+  padding-left:22px;background:linear-gradient(90deg,rgba(238,244,255,0),var(--accent-soft) 42%)}
+.ops button{height:22px;padding:0 5px;font-size:11px;border-color:transparent;background:transparent;
+  color:var(--muted)}
+.ops button:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+
+/* 原料面板（左栏内联） */
+.pk{flex:0 1 auto;min-height:0;max-height:100%;margin-top:8px;border:1px solid var(--accent-line);border-radius:10px;
+  background:#fff;box-shadow:0 6px 16px rgba(15,23,42,.06);padding:8px;display:flex;
+  flex-direction:column}
+.pk-h{display:flex;align-items:center;height:22px;margin-bottom:7px}
+.pk-h b{font-size:11.5px;font-weight:500;color:var(--body)}
+.pk-h button{margin-left:auto;height:20px;padding:0 4px;border-color:transparent;background:transparent;
+  color:var(--muted);font-size:11px}
+.pk-h button:hover{color:var(--ink);background:#f4f7fb;border-color:transparent}
+.pk-s{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:11.5px;
+  font-family:inherit;color:var(--ink);background:#fbfcfe;outline:none;flex:0 0 auto}
+.pk-s:focus{border-color:var(--accent-line);background:#fff}
+.pk-l{flex:1 1 auto;min-height:0;overflow:auto;margin-top:6px}
+.pk-r{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 7px;
+  border-radius:7px;cursor:pointer}
+.pk-r:hover{background:var(--accent-soft)}
+.pk-r .nm{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-r .ty{margin-left:auto;font-size:10.5px;color:var(--muted);flex:0 0 auto}
+.pk-r .pl{position:absolute;right:7px;width:16px;text-align:center;font-size:13px;color:var(--accent);
+  opacity:0}
+.pk-r:hover .pl{opacity:1}
+.pk-r:hover .ty{opacity:0}
+.pk-r.off{opacity:.4;cursor:not-allowed}
+.pk-r.off:hover{background:transparent}
+.pk-r.off .pl{display:none}
+
+/* 中栏配置 */
+.cfg{overflow:auto;padding:0 12px 14px;flex:1;min-height:0}
+.blk{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:10px}
+.bt{font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.inp{width:100%;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 9px;
+  font-size:12.5px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.inp:focus{border-color:var(--accent-line)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:12px}
+.uw{position:relative}
+.uw input{padding-right:34px}
+.uw span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;
+  color:var(--muted);pointer-events:none}
+.adj{display:flex;gap:6px;flex-wrap:wrap}
+.adj span{font-size:11.5px;color:var(--body);border:1px solid var(--line);border-radius:6px;
+  padding:3px 9px;background:#fff}
+.adj span.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.cfg-empty{flex:1}
+
+/* 右栏 CSV */
+.csv{overflow:auto;padding:0 12px 14px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:11px;background:#fafbfd;position:sticky;top:0}
+tbody tr:hover{background:#fafbfd}
+td:first-child{color:var(--muted);width:38px}
+
+/* ---------- D 规格 ---------- */
+.spec-t{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spec-t table{font-size:12.5px}
+.spec-t th{background:#fafbfd;font-size:11.5px;padding:10px 16px;color:var(--muted)}
+.spec-t td{padding:10px 16px;vertical-align:top;white-space:normal}
+.spec-t td:first-child{width:132px;color:var(--ink);white-space:nowrap}
+.spec-t td:nth-child(2){width:300px;color:var(--body)}
+.spec-t td:last-child{color:var(--muted);font-size:12px}
+.spec-t code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  background:#f4f7fb;border-radius:4px;padding:1px 5px;color:#3d4a5c}
+
+/* ---------- E 待确认 ---------- */
+.qs{display:grid;gap:10px}
+.q{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px;
+  display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
+.q .n{width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  font-size:11px;display:grid;place-items:center}
+.q b{display:block;font-size:13px;font-weight:500;margin-bottom:3px}
+.q p{margin:0;font-size:12.5px;color:var(--body);line-height:1.75}
+.q p em{font-style:normal;color:var(--ink);background:#f4f7fb;border-radius:4px;padding:0 4px}
+
+footer{margin-top:26px;padding:18px 0 40px;border-top:1px solid var(--line);color:var(--muted);
+  font-size:12px}
+@media(max-width:1080px){
+  .opts{grid-template-columns:1fr}
+  .pvb{grid-template-columns:212px minmax(0,1fr) 320px}
+  .diag{grid-template-columns:212px minmax(0,1fr) 300px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <span class="badge">设计稿 v2 · 未改代码</span>
+    <h1>新建步骤：原料选项放回左栏</h1>
+    <p class="sub">点「+ 新建步骤」后，选项不再跳到中栏，改为在左栏就地展开。中栏保持不动，仍显示上一步的配置。</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section>
+    <h2><i>A</i>现状的问题</h2>
+    <div class="fig">
+      <div class="fig-top"><b>现在：按钮在左、选项在中、CSV 在右</b><span>点一下要跨两栏</span></div>
+      <div class="diag">
+        <div class="dcol">
+          <div class="dh">步骤</div>
+          <div class="db"><div class="dline w70"></div><div class="dline w50"></div><div class="dplus"></div></div>
+        </div>
+        <div class="dcol" style="border-color:#e7b4ae;background:#fefaf9">
+          <div class="dh">步骤配置</div>
+          <div class="db"><div class="dcard"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+          <div class="dbad">选项跑到了这里</div>
+        </div>
+        <div class="dcol">
+          <div class="dh">配方 CSV</div>
+          <div class="db"><div class="dline w50"></div><div class="dline w70"></div><div class="dline"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><i>B</i>三个方向</h2>
+    <p class="lead">共同点：选项都留在左栏附近，中栏不参与选原料。</p>
+    <div class="opts">
+
+      <div class="opt rec">
+        <div class="opt-h"><span class="k">A</span>左栏内联展开<span class="rec-tag">推荐</span></div>
+        <div class="mini mini-a">
+          <div class="m-hd"></div>
+          <div class="m-b">
+            <div class="m-c">
+              <div class="t" style="margin-top:4px"></div>
+              <div class="l"></div><div class="l s"></div>
+              <div class="m-list"><div class="r"></div><div class="r"></div><div class="r"></div></div>
+            </div>
+            <div class="m-c"><div class="t"></div><div class="l"></div><div class="l s"></div><div class="l"></div><div class="l s"></div></div>
+            <div class="m-c"><div class="t"></div><div class="l"></div><div class="l s"></div></div>
+          </div>
+        </div>
+        <p>面板贴在步骤列表下方，宽度就是左栏内容宽（228），列表在上方收缩、内部滚动。选完自动收起，新步骤落进列表。</p>
+        <div class="pm"><b>+</b> 视线不离开左栏，中栏不闪<br><b>+</b> 有步骤时也能继续新建<br><i>−</i> 列表长时左栏上半区被压缩</div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-h"><span class="k">B</span>左栏整栏切换</div>
+        <div class="mini">
+          <div class="m-hd"></div>
+          <div class="m-b">
+            <div class="m-full">
+              <div class="back"></div>
+              <div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div>
+            </div>
+            <div class="m-c" style="grid-column:2"><div class="t"></div><div class="l"></div></div>
+            <div class="m-c"><div class="t"></div><div class="l"></div></div>
+          </div>
+        </div>
+        <p>点新建后，左栏整块变成「选择原料」，标题行给一个返回。列表能拉满整栏高度，原料多时更从容。</p>
+        <div class="pm"><b>+</b> 空间最大，可加类型分组<br><b>+</b> 原料多（20+）时最好用<br><i>−</i> 整栏置换，缺少「在原列表上接着长」的感觉</div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-h"><span class="k">C</span>按钮下方浮层</div>
+        <div class="mini">
+          <div class="m-hd"></div>
+          <div class="m-b">
+            <div class="m-c"><div class="t" style="margin-top:4px"></div><div class="l"></div><div class="l s"></div></div>
+            <div class="m-c"><div class="t"></div><div class="l"></div></div>
+            <div class="m-c"><div class="t"></div><div class="l"></div></div>
+          </div>
+          <div class="float"><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div></div>
+        </div>
+        <p>面板从「+ 新建步骤」按钮下方浮出，宽 240，覆盖在左栏与中栏缝隙之上，点外部关闭。</p>
+        <div class="pm"><b>+</b> 最轻，左栏结构完全不动<br><i>−</i> 浮层会压到中栏，仍算「跑到右边」<br><i>−</i> 层级与遮挡需要额外处理</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2><i>C</i>推荐方案 A · 可交互原型</h2>
+    <div class="proto-bar">
+      <span class="st">状态：<b id="stTxt">空，未选步骤</b></span>
+      <div class="sp"></div>
+      <span>点左栏「+ 新建步骤」或虚线框试试</span>
+      <button class="btn-s" id="reset">重置</button>
+    </div>
+
+    <div class="pvbox">
+      <div class="pvhd">
+        <div class="id"><b>品牌A · 1008</b><span>WS1008</span></div>
+        <div class="sp"></div>
+        <div class="spec"><i>料仓 7</i><i>水冰 4</i><i>耗材 2</i></div>
+        <button class="ghost">关闭</button>
+      </div>
+      <div class="pvb">
+        <div class="pane">
+          <div class="pane-h"><span>步骤</span><span class="cnt" id="cnt">0</span><div class="sp"></div>
+            <button id="addBtn">+ 新建步骤</button></div>
+          <div class="pane-b" id="stepsBody"></div>
+        </div>
+        <div class="pane">
+          <div class="pane-h"><span>步骤配置</span></div>
+          <div class="pane-b" style="padding:0">
+            <div class="cfg" id="cfgBody"></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-h"><span>配方 CSV</span><div class="sp"></div>
+            <button disabled>复制</button><button disabled>导出</button></div>
+          <div class="pane-b" style="padding:0">
+            <div class="csv" id="csvBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><i>D</i>落地规格</h2>
+    <div class="spec-t">
+      <table>
+        <thead><tr><th>项目</th><th>规格</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>面板位置</td><td>左栏步骤列表下方，同栏内联</td><td>不跨栏、不浮层、不遮挡中栏</td></tr>
+          <tr><td>面板宽度</td><td>228px（左栏 248 − 左右各 10）</td><td>左栏不加宽，避免压缩中栏的并排控件</td></tr>
+          <tr><td>行高</td><td>38px，内距 0 7px，圆角 7px</td><td>7 个原料约占 266px，一屏放得下</td></tr>
+          <tr><td>字号</td><td>原料名 12.5px / 类型 10.5px 灰</td><td>类型右对齐，hover 时淡出、右侧显 <code>+</code></td></tr>
+          <tr><td>禁用项</td><td>整行 <code>opacity:.4</code>，不响应 hover</td><td>不加「不可用」文字，<code>title</code> 说明缺哪个组件</td></tr>
+          <tr><td>排序</td><td>可用在前、不可用置底</td><td>不可用项不参与搜索命中</td></tr>
+          <tr><td>步骤列表</td><td>面板展开时收缩到 42% 高，内部滚动</td><td>滚动条只出现在列表区，面板本身固定</td></tr>
+          <tr><td>中栏</td><td>保持原样，不切视图</td><td>仍显示上一步的配置，点击不闪、不丢选中</td></tr>
+          <tr><td>关闭</td><td>取消 / Esc / 选完自动收起</td><td>点面板外不关闭，避免误触丢操作</td></tr>
+          <tr><td>代码面</td><td><code>pvPicker()</code> 改挂到左栏 <code>.steps</code> 之后</td><td><code>PV_PICK</code> 逻辑不变，中栏 <code>mid</code> 分支删掉 picker 一支</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><i>E</i>需要你确认</h2>
+    <div class="qs">
+      <div class="q"><span class="n">1</span><div><b>搜索框现在就要吗</b>
+        <p>本稿放了「搜索原料」，因为左栏窄、折叠后一屏只能看 7 行。<em>原料少时不放会更干净</em>，可以约定超过 10 个才出现。</p></div></div>
+      <div class="q"><span class="n">2</span><div><b>不可用原料怎么处理</b>
+        <p>本稿是<em>置底并灰掉</em>。另一种是完全不列出来——但用户会疑惑「明明有咖啡豆，为什么选不到」，建议保留置灰。</p></div></div>
+      <div class="q"><span class="n">3</span><div><b>连点时是否停留在面板</b>
+        <p>选完一个就收起、要再点一次「新建」。也可以<em>保持展开</em>连续加几步，但容易误加，且新步骤会顶掉刚选中的位置。本稿按「收起」做。</p></div></div>
+    </div>
+  </section>
+
+  <footer>设计稿基于现有弹窗 248 / 自适应 / 448 三栏尺寸绘制，未改动 <code style="font-family:ui-monospace,Menlo,monospace">COMPONENT-LIB-V2.html</code>。</footer>
+</div>
+
+<script>
+var ING = [
+  {n:'白砂糖', t:'粉类', ok:1, amt:18, temp:88},
+  {n:'可可粉', t:'粉类', ok:1, amt:12, temp:88},
+  {n:'奶粉',   t:'粉类', ok:1, amt:20, temp:90},
+  {n:'咖啡粉', t:'粉类', ok:1, amt:16, temp:92},
+  {n:'冰块',   t:'冷冻', ok:1, amt:60, temp:0},
+  {n:'鲜奶',   t:'液体', ok:1, amt:120, temp:65},
+  {n:'糖浆',   t:'液体', ok:1, amt:15, temp:88},
+  {n:'浓缩果汁', t:'液体', ok:0, amt:30, temp:88}
+];
+var steps = [], sel = -1, picking = false;
+
+function panelHtml(){
+  var list = ING.slice().sort(function(a,b){ return b.ok - a.ok; });
+  return '<div class="pk">'+
+    '<div class="pk-h"><b>选择原料</b><button onclick="closePick()">取消</button></div>'+
+    '<input class="pk-s" placeholder="搜索原料" id="pkSearch" oninput="filterPk(this.value)">'+
+    '<div class="pk-l" id="pkList">'+rowsHtml(list)+'</div>'+
+  '</div>';
+}
+function rowsHtml(list){
+  return list.map(function(x){
+    var i = ING.indexOf(x);
+    return '<div class="pk-r'+(x.ok?'':' off')+'"'+
+      (x.ok? ' onclick="chooseIng('+i+')"' : ' title="该型号没有对应组件"')+'>'+
+      '<span class="nm">'+x.n+'</span><span class="ty">'+x.t+'</span><span class="pl">+</span></div>';
+  }).join('');
+}
+function filterPk(q){
+  q = (q||'').trim();
+  var list = ING.filter(function(x){ return !q || x.n.indexOf(q)>-1; });
+  list.sort(function(a,b){ return b.ok-a.ok; });
+  document.getElementById('pkList').innerHTML = rowsHtml(list);
+}
+
+function stepsHtml(){
+  return steps.map(function(s,i){
+    return '<div class="step'+(sel===i?' on':'')+'" onclick="selectStep('+i+')">'+
+      '<span class="sq">'+(i+1)+'</span>'+
+      '<div class="lb"><b>'+s.n+'</b><span>'+s.amt+'g · 水温 '+s.temp+'°C</span></div>'+
+      (sel===i? '<div class="ops"><button>↑</button><button>↓</button>'+
+        '<button onclick="event.stopPropagation();delStep('+i+')">×</button></div>' : '')+
+    '</div>';
+  }).join('');
+}
+function render(){
+  document.getElementById('cnt').textContent = steps.length;
+  var body = document.getElementById('stepsBody'), html='';
+  if(!steps.length && !picking){
+    html = '<div class="pvadd" onclick="openPick()"><span>+</span></div>';
+  } else {
+    if(steps.length) html = '<div class="steps'+(picking?' shrink':'')+'">'+stepsHtml()+'</div>';
+    if(picking) html += panelHtml();
+  }
+  body.innerHTML = html;
+
+  /* 中栏 */
+  var cfg = document.getElementById('cfgBody');
+  if(sel<0 || !steps[sel]){
+    cfg.innerHTML = '<div class="cfg-empty"></div>';
+  } else {
+    var s = steps[sel];
+    cfg.innerHTML =
+      '<div class="blk">'+
+        '<div class="bt">原料</div>'+
+        '<select class="inp">'+ING.filter(function(x){return x.ok;}).map(function(x){
+          return '<option'+(x.n===s.n?' selected':'')+'>'+x.n+'</option>'; }).join('')+'</select>'+
+        '<div class="bt" style="margin-top:11px">自定义名称</div>'+
+        '<input class="inp" placeholder="选填">'+
+        '<div class="g2" style="margin-top:11px">'+
+          '<div><div class="bt">出料量</div><div class="uw"><input class="inp" value="'+s.amt+'" readonly><span>g</span></div></div>'+
+          '<div><div class="bt">水温</div><div class="uw"><input class="inp" value="'+s.temp+'" readonly><span>°C</span></div></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="blk">'+
+        '<div class="bt">个性化设置</div>'+
+        '<div class="adj"><span>少糖</span><span class="on">标准</span><span>多糖</span></div>'+
+      '</div>'+
+      '<div class="blk">'+
+        '<div class="bt">水</div>'+
+        '<div class="g2">'+
+          '<select class="inp"><option>热水</option><option>冷水</option><option>不加水</option></select>'+
+          '<div class="uw"><input class="inp" value="50" readonly><span>ml</span></div>'+
+        '</div>'+
+      '</div>';
+  }
+
+  /* 右栏 */
+  var csv = document.getElementById('csvBody');
+  var rows = steps.map(function(s,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+s.n+'</td><td>'+s.amt+' g</td><td>'+s.temp+' °C</td><td>50 ml</td></tr>';
+  }).join('');
+  csv.innerHTML = '<table><thead><tr><th>步骤</th><th>原料</th><th>出料量</th><th>水温</th><th>水量</th></tr></thead>'+
+    '<tbody>'+(rows || '<tr><td colspan="5" style="height:60px"></td></tr>')+'</tbody></table>';
+
+  /* 状态 */
+  var st;
+  if(picking) st = '面板展开中';
+  else if(sel>=0 && steps[sel]) st = '已选第 '+(sel+1)+' 步 · '+steps[sel].n;
+  else if(steps.length) st = steps.length+' 步 · 未选中';
+  else st = '空，未选步骤';
+  document.getElementById('stTxt').textContent = st;
+}
+
+function openPick(){ picking = true; render(); }
+function closePick(){ picking = false; render(); }
+function selectStep(i){ sel = i; picking = false; render(); }
+function chooseIng(i){
+  var x = ING[i];
+  steps.push({n:x.n, amt:x.amt, temp:x.temp});
+  sel = steps.length-1; picking = false; render();
+}
+function delStep(i){
+  steps.splice(i,1);
+  if(sel>=steps.length) sel = steps.length-1;
+  render();
+}
+document.getElementById('addBtn').onclick = openPick;
+document.getElementById('reset').onclick = function(){ steps=[]; sel=-1; picking=false; render(); };
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && picking){ closePick(); }
+});
+render();
+</script>
+</body>
+</html>
