@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计稿 v1 · 新建自定义支付方式</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#111827;--body:#495264;--muted:#6b7280;--faint:#9aa3b2;
+  --line:#e5e7eb;--line2:#eef1f5;--soft:#f8fafc;
+  --primary:#0142ce;--primary-soft:#eef4ff;--primary-line:#c7d7fb;
+  --bg:#f4f6f9;
+}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{width:min(1240px,calc(100% - 48px));margin:0 auto}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+
+/* ---------- 页头 ---------- */
+.top{background:#fff;border-bottom:1px solid var(--line);padding:34px 0 26px}
+.badge{display:inline-block;font-size:11px;color:var(--primary);background:var(--primary-soft);
+  border:1px solid var(--primary-line);border-radius:999px;padding:2px 9px;line-height:1.7}
+h1{font-size:23px;font-weight:600;letter-spacing:-.3px;margin:12px 0 7px}
+.sub{margin:0;font-size:13px;color:var(--body);max-width:760px}
+
+section{padding:30px 0 0}
+h2{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;margin:0 0 6px}
+h2 i{display:grid;place-items:center;flex:0 0 auto;width:20px;height:20px;border-radius:6px;
+  background:#111827;color:#fff;font-style:normal;font-size:11px;font-weight:500}
+.lead{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.lead b{color:var(--body);font-weight:500}
+
+/* ---------- 通用小件 ---------- */
+.in{height:38px;width:100%;padding:0 11px;border:1px solid var(--line);border-radius:8px;
+  font:inherit;font-size:13px;color:var(--ink);background:#fff;outline:0}
+.in:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1,66,206,.08)}
+select.in{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%236b7280' stroke-width='1.4' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  color:#374151;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn-primary{height:34px;padding:0 16px;border-radius:8px;border:0;background:var(--primary);color:#fff;
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tag{display:inline-block;font-size:10.5px;line-height:1.6;padding:1px 6px;border-radius:5px;
+  border:1px solid var(--line);color:var(--muted);background:#fff}
+.tag-rec{color:var(--primary);border-color:var(--primary-line);background:var(--primary-soft)}
+
+/* ---------- 01 现状 ---------- */
+.now{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.now .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.now h4{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--body)}
+.now ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--muted);line-height:1.9}
+.now ul b{color:var(--ink);font-weight:500}
+
+/* ---------- 02 入口 ---------- */
+.entry-hero{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;
+  display:flex;justify-content:center}
+.dlg{width:640px;max-width:100%;background:#fff;border-radius:16px;
+  box-shadow:0 18px 48px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);overflow:hidden;
+  border:1px solid rgba(15,23,42,.06)}
+.dlg-h{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 22px 14px}
+.dlg-h h3{margin:0;font-size:17px;font-weight:600}
+.dlg-h p{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+.dlg-h .x{border:0;background:transparent;color:var(--faint);font-size:20px;line-height:1;cursor:pointer;padding:2px 4px}
+.dlg-b{padding:2px 22px 22px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;text-align:left;
+  border:1px solid #d9e1ec;border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.pick:hover{border-color:var(--primary);background:var(--soft)}
+.pick .mk{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:0 0 auto;
+  background:#0142ce;color:#fff;font-size:13px;font-weight:600}
+.pick .nm{font-size:13.5px;font-weight:500}
+.pick .ds{display:block;font-size:11.5px;color:var(--faint);margin-top:1px;font-weight:400}
+.pick.add{border-style:dashed;border-color:#c8d3e2;background:#fbfcfe;justify-content:center;gap:8px;
+  color:var(--primary);font-size:13.5px;font-weight:500}
+.pick.add:hover{border-color:var(--primary);background:var(--primary-soft)}
+.pick.add .plus{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  background:var(--primary-soft);color:var(--primary);font-size:16px;line-height:1}
+.divider{height:1px;background:var(--line);margin:16px -22px}
+.add-wide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;
+  border:1px dashed #c8d3e2;border-radius:10px;background:#fbfcfe;color:var(--primary);
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs span{padding:9px 12px;font-size:13px;font-weight:600;color:#8d97a6;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--primary);border-color:var(--primary)}
+
+.vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.var{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px}
+.var-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.var-h .k{font-size:11px;color:var(--faint);font-weight:400}
+.var-h .tag{margin-left:auto}
+.mini{border:1px solid #dfe6ef;border-radius:10px;padding:10px;background:#fcfdff}
+.mini .mrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mini .mc{height:34px;border:1px solid #e1e8f1;border-radius:7px;background:#fff;
+  display:flex;align-items:center;gap:6px;padding:0 8px;font-size:10.5px;color:var(--muted)}
+.mini .mc i{width:14px;height:14px;border-radius:4px;background:#0142ce;display:block;flex:0 0 auto}
+.mini .mc.dash{border-style:dashed;border-color:#b9cdf0;background:#f4f8ff;color:var(--primary);
+  justify-content:center;font-size:10.5px}
+.mini .mtabs{display:flex;gap:10px;border-bottom:1px solid #e6ebf2;padding-bottom:7px;margin-bottom:9px;
+  font-size:10.5px;color:#8d97a6}
+.mini .mtabs b{color:var(--primary);font-weight:600;border-bottom:1.5px solid var(--primary);padding-bottom:6px;margin-bottom:-8px}
+.var p{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+.var p b{color:var(--body);font-weight:500}
+
+/* ---------- 03 新建面板 ---------- */
+.stage{position:relative;height:864px;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:#e9edf4}
+.veil{position:absolute;inset:0;background:rgba(17,24,39,.26)}
+.drawer{position:absolute;inset:0 0 0 auto;width:1040px;max-width:100%;background:#fff;display:flex;
+  flex-direction:column;box-shadow:-14px 0 36px rgba(15,23,42,.14)}
+.dw-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:18px 22px 14px;border-bottom:1px solid var(--line2)}
+.dw-h h3{margin:0;font-size:17px;font-weight:600}
+.dw-h p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.dw-h .x{border:0;background:transparent;color:#b9c0cb;font-size:20px;line-height:1;cursor:pointer}
+.dw-b{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.dw-l{padding:14px 18px 16px;overflow:auto}
+.dw-r{background:var(--soft);border-left:1px solid var(--line2);padding:14px 16px 16px;overflow:auto}
+.dw-f{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 22px;
+  border-top:1px solid var(--line2)}
+
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.card-h h4{margin:0;font-size:13px;font-weight:600}
+.card-h .cnt{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-size:12px;color:var(--body)}
+.fld>span i{color:#e5484d;font-style:normal;margin-left:2px}
+.fld .hint{font-size:11px;color:var(--faint);margin-top:-2px}
+
+/* 字段行 */
+.frow{border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 6px;margin-bottom:7px;
+  background:#fff}
+.frow:hover{border-color:#d3dbe6}
+.frow-t{display:flex;align-items:center;gap:8px}
+.grip{width:14px;color:#c3cad4;cursor:grab;font-size:12px;text-align:center;flex:0 0 auto;user-select:none}
+.frow-t .name{flex:1 1 auto;min-width:0;height:34px;font-weight:500}
+.frow-t .type{width:118px;flex:0 0 auto;height:34px;font-size:12.5px}
+.req{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);flex:0 0 auto;
+  padding:0 4px;cursor:pointer;user-select:none}
+.req input{margin:0;accent-color:var(--primary)}
+.del{width:26px;height:26px;flex:0 0 auto;border:0;border-radius:6px;background:transparent;
+  color:#b9c0cb;font-size:16px;line-height:1;cursor:pointer}
+.del:hover{background:#fdeeee;color:#d93a3f}
+.frow-s{display:flex;gap:8px;align-items:center;margin:8px 0 0 22px}
+.frow-s .ph{flex:1 1 auto;height:32px;font-size:12.5px}
+.frow-s .mini-lab{font-size:11.5px;color:var(--faint);flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 4px 0 9px;
+  border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:11.5px;color:var(--body)}
+.chip b{font-weight:400}
+.chip button{border:0;background:transparent;color:#b9c0cb;cursor:pointer;font-size:12px;line-height:1;padding:0 3px}
+.chip-add{border-style:dashed;border-color:#c8d3e2;background:#fff;color:var(--primary);
+  height:26px;padding:0 9px;border-radius:6px;font-size:11.5px;cursor:pointer}
+.add-f{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:38px;
+  border:1px dashed #c8d3e2;border-radius:9px;background:#fbfcfe;color:var(--primary);
+  font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;margin-top:2px}
+.add-f:hover{background:var(--primary-soft);border-color:var(--primary)}
+
+/* 类型选择浮层 */
+.pop{position:absolute;z-index:30;width:330px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,.16);padding:12px;display:none}
+.pop.on{display:block}
+.pop-h{font-size:11.5px;color:var(--faint);padding:0 4px 8px}
+.pop-g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pop-i{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;border:0;
+  background:transparent;cursor:pointer;font:inherit;font-size:12.5px;color:var(--body);text-align:left}
+.pop-i:hover{background:var(--primary-soft);color:var(--primary)}
+.pop-i svg{flex:0 0 auto;color:#8d97a6}
+.pop-i:hover svg{color:var(--primary)}
+
+/* 预览 */
+.pv-h{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--faint);margin:2px 0 10px}
+.pv-h b{color:var(--body);font-weight:600;font-size:12px}
+.pv-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.pv-sec+.pv-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+.pv-sec h5{margin:0 0 9px;font-size:11.5px;font-weight:600;color:var(--body)}
+.pv-f{margin-bottom:10px}
+.pv-f:last-child{margin-bottom:0}
+.pv-f>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.pv-f>span i{color:#e5484d;font-style:normal}
+.pv-in{height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;display:flex;
+  align-items:center;padding:0 9px;font-size:12px;color:var(--faint);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.pv-in.ta{height:56px;align-items:flex-start;padding-top:7px}
+.pv-file{height:44px;border:1px dashed #c8d3e2;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;gap:6px;font-size:11.5px;color:var(--faint);background:#fbfcfe}
+.pv-empty{font-size:11.5px;color:var(--faint);text-align:center;padding:14px 0}
+.pv-tip{margin:10px 2px 0;font-size:11.5px;color:var(--faint);line-height:1.7}
+
+/* ---------- 04 类型清单 ---------- */
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.tp-h{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;margin-bottom:8px}
+.tp-h .ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;
+  background:var(--soft);border:1px solid var(--line);color:#5b6472;flex:0 0 auto}
+.tp p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.7}
+.tp code{font-size:10.5px;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+
+/* ---------- 05 闭环 ---------- */
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flow .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.flow h4{margin:0 0 4px;font-size:12.5px;font-weight:600}
+.flow .cap{margin:0 0 12px;font-size:11.5px;color:var(--faint)}
+.grp-lab{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--faint);margin:0 0 8px}
+.grp-lab:before{content:"";width:4px;height:4px;border-radius:50%;background:#c8d3e2}
+.pick.custom{border-color:#dbe4f5;background:#fbfdff}
+.pick.custom .mk{background:#eff3fa;color:#4b5a72;border:1px solid #dfe6f1}
+.mk-tag{margin-left:auto;font-size:10px;color:#5b6472;background:#f1f4f9;border:1px solid #e3e9f2;
+  border-radius:4px;padding:0 5px;line-height:1.7}
+.dw-mini{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dw-mini-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  border-bottom:1px solid var(--line2)}
+.dw-mini-h b{font-size:12.5px;font-weight:600}
+.dw-mini-b{padding:12px 14px}
+.dw-mini-b .fld>span{font-size:11.5px}
+.dw-mini-b .in{height:34px;font-size:12px}
+
+/* ---------- 06 待定 ---------- */
+.qs{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.q{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line2)}
+.q:last-child{border-bottom:0}
+.q .n{flex:0 0 auto;width:20px;height:20px;border-radius:6px;background:var(--soft);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.q b{display:block;font-size:12.5px;font-weight:600;margin-bottom:3px}
+.q p b{display:inline;font-size:inherit;font-weight:500;margin:0;color:var(--body)}
+.q p{margin:0;font-size:12px;color:var(--muted);line-height:1.75}
+.q em{font-style:normal;color:var(--primary)}
+
+footer{padding:34px 0 56px;font-size:11.5px;color:var(--faint)}
+
+@media (max-width:1080px){
+  .now,.vars,.flow{grid-template-columns:1fr}
+  .types{grid-template-columns:1fr 1fr}
+  .entry-hero{padding:16px}
+  .var-peek{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="badge">设计稿 v1 · 不改动现有代码</span>
+    <h1>新增支付渠道：加一条「新建自定义方式」</h1>
+    <p class="sub">现有弹窗只能从 5 个系统预置渠道里选。这一稿在原结构上补一条出路：自定义一个支付方式，自己决定它要填哪些字段、每个字段长什么样。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 01 -->
+  <section>
+    <h2><i>1</i>现状</h2>
+    <p class="lead">入口只有一个，出口也只有一种。</p>
+    <div class="now">
+      <div class="box">
+        <h4>现在</h4>
+        <ul>
+          <li>「新增支付渠道」→ 640px 弹窗，两列 <b>5 张预置卡</b></li>
+          <li>选中后进 720px 抽屉，字段固定三段：<b>渠道信息 / 商户信息 / 渠道子商户</b></li>
+          <li>新渠道必须先在代码里加 <code style="font-size:10.5px">CODES</code> 才能出现</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>要变成</h4>
+        <ul>
+          <li>弹窗里多一个 <b>「新建支付方式」</b>，与 5 张卡同一层级</li>
+          <li>新建时自己加字段：<b>选类型 + 填标签 + 是否必填</b></li>
+          <li>保存后这个方式进入列表，开通表单按你配的字段生成</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <h2><i>2</i>入口放哪里</h2>
+    <p class="lead">推荐 A：5 张卡正好占不满 6 格，最后那格给虚线卡，不用新增一行、不改弹窗尺寸。</p>
+
+    <div class="entry-hero">
+      <div class="dlg">
+        <div class="dlg-h">
+          <div>
+            <h3>选择支付方式</h3>
+            <p>选择系统预置渠道，或新建一个自定义方式。</p>
+          </div>
+          <button class="x" aria-label="关闭">×</button>
+        </div>
+        <div class="dlg-b">
+          <div class="picks">
+            <button class="pick"><span class="mk">随</span><span><span class="nm">随行付</span><span class="ds">线下收单</span></span></button>
+            <button class="pick"><span class="mk">微</span><span><span class="nm">微信支付分</span><span class="ds">先享后付</span></span></button>
+            <button class="pick"><span class="mk">支</span><span><span class="nm">支付宝单次代扣</span><span class="ds">代扣签约</span></span></button>
+            <button class="pick"><span class="mk">F</span><span><span class="nm">FIUU 线上</span><span class="ds">东南亚收单</span></span></button>
+            <button class="pick"><span class="mk">A</span><span><span class="nm">ABA PayWay</span><span class="ds">柬埔寨收单</span></span></button>
+            <button class="pick add"><span class="plus">+</span>新建支付方式</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vars">
+      <div class="var">
+        <div class="var-h"><span class="k">B</span>底部整宽虚线按钮<span class="tag">改动小</span></div>
+        <div class="mini">
+          <div class="mrow">
+            <div class="mc"><i></i>随行付</div>
+            <div class="mc"><i></i>微信支付分</div>
+            <div class="mc"><i></i>支付宝</div>
+            <div class="mc"><i></i>FIUU</div>
+            <div class="mc"><i></i>ABA</div>
+            <div class="mc" style="border-style:dashed;background:#fbfcfe"></div>
+          </div>
+          <div style="height:1px;background:#e6ebf2;margin:9px -10px"></div>
+          <div class="mc dash">+ 新建支付方式</div>
+        </div>
+        <p>卡片区不动，下方加一条分隔线和小按钮。<b>弹窗会高出一行</b>，且最后一行只剩一张卡，视觉上是空的。</p>
+      </div>
+      <div class="var">
+        <div class="var-h"><span class="k">C</span>弹窗顶部切 Tab<span class="tag">改动大</span></div>
+        <div class="mini">
+          <div class="mtabs"><b>已有渠道</b><span>新建方式</span></div>
+          <div class="mrow">
+            <div class="mc"><i></i>随行付</div>
+            <div class="mc"><i></i>微信支付分</div>
+            <div class="mc"><i></i>支付宝</div>
+            <div class="mc"><i></i>FIUU</div>
+          </div>
+        </div>
+        <p>两个 Tab 各一套内容，新建区要 640 宽塞下表单，<b>得把弹窗撑到 880</b>。适合以后渠道越堆越多的情况。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <h2><i>3</i>新建面板</h2>
+    <p class="lead">抽屉从 720 加宽到 <b>1040</b>：左边配字段，右边实时预览开通表单。这张图可以直接点：加字段、换类型、改名称，右边会跟着变。</p>
+
+    <div class="stage" id="stage">
+      <div class="veil"></div>
+      <div class="drawer">
+        <div class="dw-h">
+          <div>
+            <h3>新建支付方式</h3>
+            <p>这里配的字段，就是以后开通该渠道时要填的内容。</p>
+          </div>
+          <button class="x" aria-label="关闭">×</button>
+        </div>
+
+        <div class="dw-b">
+          <div class="dw-l" id="dwL">
+            <div class="card">
+              <div class="card-h"><h4>基础信息</h4></div>
+              <div class="grid2">
+                <label class="fld"><span>名称<i>*</i></span><input class="in" value="DOKU 线上"></label>
+                <label class="fld"><span>标识<i>*</i></span><input class="in mono" value="DOKU_ONLINE"><span class="hint">保存后不可修改</span></label>
+                <label class="fld"><span>业务模式</span>
+                  <select class="in"><option>线上</option><option>线下</option><option>线上和线下</option><option>未选择</option></select>
+                </label>
+                <label class="fld"><span>状态</span>
+                  <select class="in"><option>启用</option><option>停用</option></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="card" id="fieldCard">
+              <div class="card-h"><h4>字段</h4><span class="cnt" id="cnt">4 个</span></div>
+              <div id="fieldList"></div>
+              <button class="add-f" id="addField">+ 添加字段</button>
+            </div>
+          </div>
+
+          <aside class="dw-r">
+            <div class="pv-h"><b>预览</b><span>DOKU 线上 · 开通表单</span></div>
+            <div class="pv-box">
+              <div class="pv-sec">
+                <div class="pv-f">
+                  <span>租户<i>*</i></span>
+                  <div class="pv-in">请选择租户</div>
+                </div>
+              </div>
+              <div class="pv-sec" id="pvFields">
+                <h5>商户信息</h5>
+              </div>
+            </div>
+            <p class="pv-tip">字段顺序就是表单顺序；必填项按这里的勾选加星号。</p>
+          </aside>
+        </div>
+
+        <div class="dw-f">
+          <button class="btn">取消</button>
+          <button class="btn-primary">保存并开通</button>
+        </div>
+      </div>
+      <div class="pop" id="typePop">
+        <div class="pop-h">选择字段类型</div>
+        <div class="pop-g" id="popGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <h2><i>4</i>能选的字段类型</h2>
+    <p class="lead">7 种，覆盖现有 5 个渠道的全部凭证字段；再加就得考虑自定义校验了。</p>
+    <div class="types" id="typeCards"></div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <h2><i>5</i>保存之后</h2>
+    <p class="lead">新建的方式进入弹窗的「自定义」分组，选中它就进原来那个 720 抽屉 —— 只是字段换成了你配的。</p>
+    <div class="flow">
+      <div class="box">
+        <h4>弹窗：多一个分组</h4>
+        <p class="cap">预置 5 个 + 新建格占满上区，自定义方式单独一组。</p>
+        <div class="grp-lab">系统预置</div>
+        <div class="picks" style="margin-bottom:14px">
+          <button class="pick"><span class="mk">随</span><span><span class="nm">随行付</span><span class="ds">线下收单</span></span></button>
+          <button class="pick"><span class="mk">微</span><span><span class="nm">微信支付分</span><span class="ds">先享后付</span></span></button>
+          <button class="pick"><span class="mk">支</span><span><span class="nm">支付宝单次代扣</span><span class="ds">代扣签约</span></span></button>
+          <button class="pick"><span class="mk">F</span><span><span class="nm">FIUU 线上</span><span class="ds">东南亚收单</span></span></button>
+          <button class="pick"><span class="mk">A</span><span><span class="nm">ABA PayWay</span><span class="ds">柬埔寨收单</span></span></button>
+          <button class="pick add"><span class="plus">+</span>新建支付方式</button>
+        </div>
+        <div class="grp-lab">自定义</div>
+        <div class="picks">
+          <button class="pick custom"><span class="mk">D</span><span><span class="nm">DOKU 线上</span><span class="ds">4 个字段 · 线上</span></span><span class="mk-tag">自定义</span></button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h4>抽屉：按配置渲染</h4>
+        <p class="cap">标题、字段、必填星号都来自刚才那 4 个字段。</p>
+        <div class="dw-mini">
+          <div class="dw-mini-h"><b>开通 DOKU 线上</b><button class="x" style="border:0;background:none;color:#b9c0cb;font-size:16px">×</button></div>
+          <div class="dw-mini-b">
+            <label class="fld" style="margin-bottom:12px"><span>租户<i>*</i></span><input class="in" placeholder="请选择租户"></label>
+            <div class="pv-sec" style="margin:0;padding-top:0;border:0">
+              <h5 style="margin:0 0 10px">商户信息</h5>
+              <div class="grid2">
+                <label class="fld"><span>机构号<i>*</i></span><input class="in" placeholder="如 8001234567"></label>
+                <label class="fld"><span>商户号<i>*</i></span><input class="in" placeholder="如 9000123456"></label>
+                <label class="fld"><span>商户密钥<i>*</i></span><input class="in" type="password" value="••••••••••••"></label>
+                <label class="fld"><span>结算周期</span>
+                  <select class="in"><option>T+1</option><option>T+7</option><option>D+0</option></select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <h2><i>6</i>要你拍板</h2>
+    <div class="qs">
+      <div class="q"><span class="n">1</span><div>
+        <b>字段要不要能分组？</b>
+        <p>现在 5 个渠道的表单分了三段（渠道信息 / 商户信息 / 子商户）。自定义这边先按<b>一组平铺</b>处理，字段多的时候会很长。要分组的话，字段行得再加一个「所属分组」下拉。</p>
+      </div></div>
+      <div class="q"><span class="n">2</span><div>
+        <b>新建的方式能不能删、能不能改？</b>
+        <p>建议：<em>停用可以，删不行</em>（已经有商户在用）。字段允许改标签和必填，但已开的渠道实例不会因此清空已有值。</p>
+      </div></div>
+      <div class="q"><span class="n">3</span><div>
+        <b>保存后直接跳到开通吗？</b>
+        <p>现在是「保存并开通」一键进抽屉。<em>也可以只保存</em>，回到列表让用户自己点。前者路径短，后者留了退路。</p>
+      </div></div>
+    </div>
+  </section>
+
+  <footer>设计稿 v1 · 仅示意，未改动 payment/index.html 与 assets/styles.css</footer>
+</main>
+
+<script>
+(function(){
+  var ICONS={
+    text:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4h10M8 4v9"/></svg>',
+    number:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 2.5L4.8 13.5M11.2 2.5L10 13.5M2.5 6h11M2 10h11"/></svg>',
+    password:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="3" y="7" width="10" height="6.5" rx="1.6"/><path d="M5.5 7V5.3a2.5 2.5 0 015 0V7"/></svg>',
+    textarea:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2.5 4h11M2.5 7h11M2.5 10h7M2.5 13h4"/></svg>',
+    select:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><path d="M6 7l2 2 2-2"/></svg>',
+    date:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>',
+    file:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V2.5M5.3 5.2L8 2.5l2.7 2.7M2.5 11v2.5h11V11"/></svg>'
+  };
+  var TYPES=[
+    {k:'text',label:'文本',desc:'单行文本，如商户号、机构号'},
+    {k:'number',label:'数字',desc:'限数字，如费率、金额上限'},
+    {k:'password',label:'密钥',desc:'密文输入，如商户密钥'},
+    {k:'textarea',label:'多行文本',desc:'证书内容、备注等长文本'},
+    {k:'select',label:'下拉选择',desc:'固定选项，如结算周期'},
+    {k:'date',label:'日期',desc:'日期选择，如签约日'},
+    {k:'file',label:'文件上传',desc:'证书文件，如 .pem / .pfx'}
+  ];
+  var T={};TYPES.forEach(function(t){T[t.k]=t;});
+
+  var fields=[
+    {n:'机构号',t:'text',req:true,ph:'如 8001234567'},
+    {n:'商户号',t:'text',req:true,ph:'如 9000123456'},
+    {n:'商户密钥',t:'password',req:true,ph:'请输入 32 位密钥'},
+    {n:'结算周期',t:'select',req:false,ph:'',opts:['T+1','T+7','D+0']}
+  ];
+  var openIdx=null;
+
+  var list=document.getElementById('fieldList');
+  var pv=document.getElementById('pvFields');
+  var cnt=document.getElementById('cnt');
+  var pop=document.getElementById('typePop');
+  var addBtn=document.getElementById('addField');
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  function rowHTML(f,i){
+    var opts='';
+    TYPES.forEach(function(t){opts+='<option value="'+t.k+'"'+(t.k===f.t?' selected':'')+'>'+t.label+'</option>';});
+    var extra='';
+    if(f.t==='select'){
+      var chips='';
+      (f.opts||[]).forEach(function(o,j){
+        chips+='<span class="chip"><b>'+esc(o)+'</b><button data-act="rmopt" data-i="'+i+'" data-j="'+j+'">×</button></span>';
+      });
+      extra='<div class="frow-s"><span class="mini-lab">选项</span><div class="chips">'+chips+
+        '<button class="chip-add" data-act="addopt" data-i="'+i+'">+ 添加</button></div></div>';
+    }else if(f.t==='file'){
+      extra='<div class="frow-s"><span class="mini-lab">格式</span><input class="in ph" data-i="'+i+'" data-k="accept" value="'+
+        esc(f.accept||'.pem / .pfx')+'" style="flex:1 1 auto;height:32px;font-size:12.5px"></div>';
+    }else{
+      extra='<div class="frow-s"><input class="in ph" data-i="'+i+'" data-k="ph" placeholder="占位提示，如 请输入'+esc(f.n||'字段')+'" value="'+esc(f.ph||'')+'"></div>';
+    }
+    return '<div class="frow" data-i="'+i+'">'+
+      '<div class="frow-t">'+
+        '<span class="grip">⠿</span>'+
+        '<input class="in name" data-i="'+i+'" data-k="n" value="'+esc(f.n)+'">'+
+        '<select class="in type" data-i="'+i+'" data-k="t">'+opts+'</select>'+
+        '<label class="req"><input type="checkbox" data-i="'+i+'" data-k="req"'+(f.req?' checked':'')+'>必填</label>'+
+        '<button class="del" data-act="del" data-i="'+i+'" aria-label="删除">×</button>'+
+      '</div>'+extra+'</div>';
+  }
+
+  function renderList(){
+    var h='';
+    fields.forEach(function(f,i){h+=rowHTML(f,i);});
+    list.innerHTML=h;
+    cnt.textContent=fields.length+' 个';
+    renderPv();
+  }
+
+  function renderPv(){
+    var h='';
+    fields.forEach(function(f){
+      if(!f.n) return;
+      var lab=esc(f.n)+(f.req?'<i>*</i>':'');
+      var body='';
+      if(f.t==='select'){
+        body='<div class="pv-in">'+(f.opts&&f.opts[0]?esc(f.opts[0]):'请选择')+'</div>';
+      }else if(f.t==='file'){
+        body='<div class="pv-file">'+ICONS.file+' 选择文件 · '+esc(f.accept||'.pem / .pfx')+'</div>';
+      }else if(f.t==='textarea'){
+        body='<div class="pv-in ta">'+(f.ph?esc(f.ph):'')+'</div>';
+      }else{
+        body='<div class="pv-in">'+(f.ph?esc(f.ph):'请输入')+'</div>';
+      }
+      h+='<div class="pv-f"><span>'+lab+'</span>'+body+'</div>';
+    });
+    if(!h) h='<div class="pv-empty">还没有字段</div>';
+    pv.innerHTML='<h5>商户信息</h5>'+h;
+  }
+
+  list.addEventListener('input',function(e){
+    var el=e.target,k=el.getAttribute('data-k'),i=+el.getAttribute('data-i');
+    if(k===null||isNaN(i)) return;
+    if(k==='req') fields[i].req=el.checked;
+    else if(k==='accept') fields[i].accept=el.value;
+    else fields[i][k]=el.value;
+    if(k==='n'||k==='ph'||k==='accept'||k==='req') renderPv();
+  });
+  list.addEventListener('change',function(e){
+    var el=e.target;
+    if(el.classList.contains('type')){
+      var i=+el.getAttribute('data-i');
+      fields[i].t=el.value;
+      if(el.value==='select'&&!fields[i].opts) fields[i].opts=['选项 1'];
+      renderList();
+    }
+  });
+  list.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]');
+    if(!b) return;
+    var act=b.getAttribute('data-act'),i=+b.getAttribute('data-i');
+    if(act==='del'){ fields.splice(i,1); renderList(); }
+    if(act==='addopt'){
+      var o=prompt('选项文字','选项 '+(fields[i].opts.length+1));
+      if(o){ fields[i].opts.push(o); renderList(); }
+    }
+    if(act==='rmopt'){ fields[i].opts.splice(+b.getAttribute('data-j'),1); renderList(); }
+  });
+
+  /* 类型浮层 */
+  var grid=document.getElementById('popGrid');
+  grid.innerHTML=TYPES.map(function(t){
+    return '<button class="pop-i" data-t="'+t.k+'">'+ICONS[t.k]+t.label+'</button>';
+  }).join('');
+  addBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(pop.classList.contains('on')){ pop.classList.remove('on'); return; }
+    var b=addBtn.getBoundingClientRect(), stage=document.getElementById('stage').getBoundingClientRect();
+    pop.classList.add('on');
+    pop.style.left='0px';
+    var ph=pop.offsetHeight;
+    pop.style.left=Math.max(0,Math.min(b.left-stage.left-2, stage.width-350))+'px';
+    pop.style.top=Math.max(8,(b.top-stage.top-ph-10))+'px';
+  });
+  grid.addEventListener('click',function(e){
+    var b=e.target.closest('.pop-i');
+    if(!b) return;
+    var k=b.getAttribute('data-t'),t=T[k];
+    var f={n:t.label,t:k,req:false,ph:k==='file'?'':'请输入'+t.label};
+    if(k==='select') f.opts=['选项 1'];
+    fields.push(f);
+    pop.classList.remove('on');
+    renderList();
+  });
+  document.addEventListener('click',function(e){
+    if(!pop.contains(e.target)&&e.target!==addBtn) pop.classList.remove('on');
+  });
+
+  /* 类型卡 */
+  document.getElementById('typeCards').innerHTML=TYPES.map(function(t){
+    return '<div class="tp"><div class="tp-h"><span class="ic">'+ICONS[t.k]+'</span>'+t.label+
+      '</div><p>'+t.desc+'<br><code>'+t.k+'</code></p></div>';
+  }).join('');
+
+  renderList();
+})();
+</script>
+</body>
+</html>
