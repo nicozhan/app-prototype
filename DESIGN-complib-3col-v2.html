@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组件装配 · 三栏 UI 优化 v2</title>
+<style>
+:root{
+  --bg:#f5f8fc;--card:#fff;--ink:#020618;--body:#314158;--muted:#62748e;--line:#d9e1ec;--line2:#e9eff7;
+  --accent:#2434c8;--accent-soft:#eef0ff;--accent-line:#ccd3f7;
+  --ok:#0f7b5b;--warn:#946200;--danger:#c0392b;--danger-soft:#fdecea;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* 设计稿专用 */
+  --doc:#eef1f6;--doc-line:#dfe5ef;--h-ch:44px;--h-ctx:30px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--doc);color:var(--body);
+  font:400 13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit}
+/* ============ 设计稿外壳 ============ */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;
+  height:52px;padding:0 20px;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--doc-line);
+}
+.topbar .t1{font-size:13.5px;font-weight:650;color:var(--ink)}
+.topbar .t2{font-size:11.5px;color:var(--muted)}
+.topbar .sp{flex:1}
+.seg{display:flex;background:#eef2f8;border-radius:8px;padding:2px}
+.seg button{border:0;background:none;border-radius:6px;padding:4px 10px;font-size:11.5px;color:#5b6b82;cursor:pointer}
+.seg button.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.tbtn{border:1px solid var(--doc-line);background:#fff;border-radius:8px;padding:5px 11px;font-size:11.5px;color:#5b6b82;cursor:pointer}
+.tbtn.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 80px}
+.board{background:#fff;border:1px solid var(--doc-line);border-radius:16px;padding:18px 18px 22px;margin-bottom:22px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.bh{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.bh .bn{width:20px;height:20px;border-radius:6px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.bh .bt{font-size:13px;font-weight:650;color:var(--ink)}
+.bh .bd{font-size:11.5px;color:#93a0b3}
+.bh .sp{flex:1}
+/* ============ 产品区（文档流内） ============ */
+.stage{position:relative;margin:0 auto;transition:width .18s ease}
+.stage[data-w="1440"]{width:1120px}
+.stage[data-w="1280"]{width:960px}
+.stage[data-w="768"]{width:728px}
+.page{position:relative}
+.pcrumb{margin:0 0 8px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:2px 2px;font-size:12px;color:#7a8798;cursor:pointer;border-radius:6px}
+.back:hover{color:var(--ink);background:#f1f4f9}
+.phd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pid{font-size:12.5px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pid b{color:var(--body);font-weight:600}
+.pid i{font-style:normal;color:#c2cbd8;margin:0 5px}
+.phd .sp{flex:1}
+.btn{height:30px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;color:var(--body);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#c7d1e0;background:#fbfcfe}
+/* 三栏容器 */
+.cols{
+  display:grid;grid-template-columns:3fr 4fr 3fr;height:704px;
+  border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.col+.col{border-left:1px solid var(--line2)}
+.col.L{background:#fbfcfe}
+/* 列头 44 + 上下文行 30 */
+.ch{height:var(--h-ch);flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--line2);background:#fff;overflow:hidden}
+.col.L .ch{background:#fbfcfe}
+.ch>b{font-size:12.5px;font-weight:650;color:var(--ink);letter-spacing:-.1px}
+.cnt{font-size:10px;font-weight:650;color:#5b6b82;background:#eef2f8;border-radius:6px;padding:1px 6px;line-height:15px;font-variant-numeric:tabular-nums}
+.ch .sp{flex:1}
+.add{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:7px;display:grid;place-items:center;color:#5b6b82;cursor:pointer}
+.add:hover{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+.add .ic{width:11px;height:11px}
+.ctx{height:var(--h-ctx);flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--line2);background:#fff}
+.col.L .ctx{background:#f7f9fc}
+.ctx b{font-size:11.5px;font-weight:600;color:#44546c}
+.ctx .sp{flex:1}
+.ctx .sub{font-size:11px;color:#93a0b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th{height:var(--h-ctx);flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) 92px 86px 50px 24px;gap:6px;align-items:center;padding:0 10px;border-bottom:1px solid var(--line2);background:#fcfdfe;font-size:10.5px;color:#98a4b6;letter-spacing:.1px}
+.th .r{text-align:right}
+.lbody,.mbody,.pbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);
+  mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.lbody::-webkit-scrollbar,.mbody::-webkit-scrollbar,.pbody::-webkit-scrollbar{width:8px}
+.lbody::-webkit-scrollbar-thumb,.mbody::-webkit-scrollbar-thumb,.pbody::-webkit-scrollbar-thumb{background:#dfe6f0;border-radius:8px;border:2px solid #fff}
+/* ============ 统一控件：拖拽柄 / 移动 / 删除 ============ */
+.grip{width:10px;height:16px;flex:0 0 auto;display:grid;place-items:center;color:#c3cdda;cursor:grab;opacity:.6}
+.grip .ic{width:8px;height:14px;fill:currentColor;stroke:none}
+.sc:hover .grip,.mrow:hover .grip,.prow:hover .grip{opacity:1;color:#9aa8bb}
+.mv{display:flex;gap:2px;flex:0 0 auto}
+.mv button{width:24px;height:24px;padding:0;border:0;background:none;border-radius:6px;color:#93a0b3;display:grid;place-items:center;cursor:pointer}
+.mv button:hover:not(:disabled){background:#eef2f8;color:var(--ink)}
+.mv button:disabled{opacity:.24;cursor:default}
+.mv .ic{width:12px;height:12px}
+.del{width:24px;height:24px;flex:0 0 auto;padding:0;border:0;background:none;border-radius:6px;color:#aab5c4;display:grid;place-items:center;cursor:pointer;opacity:.45}
+.del .ic{width:11px;height:11px}
+.del:hover{background:var(--danger-soft);color:var(--danger);opacity:1}
+.sc:hover .del,.mrow:hover .del,.prow:hover .del{opacity:1}
+.ic{stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* 说明层（唯一规格） */
+.meta{font-size:11px;color:#8b929b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta em{font-style:normal;font-weight:600;color:#66768c;font-variant-numeric:tabular-nums}
+/* 归属 chip（唯一规格） */
+.chip{font-size:10.5px;color:#4a5a72;background:#f1f4f9;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;justify-self:start}
+.chip.srv{background:#eef6f2;color:#1c6b52}
+/* ============ 左栏卡片 ============ */
+.sc{position:relative;padding:7px 10px 8px;border-bottom:1px solid var(--line2);background:#fff;cursor:pointer}
+.sc:hover{background:#fdfeff}
+.sc.on{background:#f5f7fe}
+.sc.on:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.sc.hide{display:none}
+.r1{display:flex;align-items:center;gap:6px;height:24px}
+.no{font-family:var(--mono);font-size:10.5px;color:#8f9db0;flex:0 0 auto}
+.snm{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r1 .sp{flex:1}
+.cap{font-size:11px;color:#7a8798;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.spec{font-size:11px;color:#8b929b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px;flex:0 0 auto}
+.r2{display:grid;grid-template-columns:82px minmax(0,1fr) 72px;gap:6px;margin-top:4px}
+.f{display:flex;flex-direction:column;gap:2px;min-width:0}
+.f>span{font-size:9.5px;color:#a8b2c0;letter-spacing:.2px}
+.f input,.f select{height:26px;width:100%;min-width:0;border:1px solid #e4eaf3;border-radius:7px;background:#fff;font-size:11.5px;color:var(--body);padding:0 6px;font-family:inherit}
+.f select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'><path d='M2.6 4.4 6 7.8l3.4-3.4' fill='none' stroke='%2398a4b6' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 6px center;padding-right:18px}
+.f input:focus,.f select:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px rgba(36,52,200,.07)}
+.f .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;text-transform:uppercase}
+/* ============ 中栏行 ============ */
+.fchips{display:flex;align-items:center;gap:5px;min-width:0}
+.fchip{font-size:10.5px;color:#5b6b82;background:#f1f4f9;border-radius:999px;padding:2px 8px;cursor:pointer;white-space:nowrap}
+.fchip.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.fchip:hover{background:#e7edf6}
+.fchip.on:hover{background:var(--accent-soft)}
+.mrow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px 86px 50px 24px;gap:6px;align-items:center;height:44px;padding:0 10px;border-bottom:1px solid var(--line2);cursor:pointer}
+.mrow:hover{background:#fafcff}
+.mrow.on{background:#f5f7fe}
+.mrow.on:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.mrow.hide{display:none}
+.mnm{font-size:12.5px;font-weight:550;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcode{font-family:var(--mono);font-size:10.5px;color:#6b7a91;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ============ 右栏参数 ============ */
+.bchip{font-size:10.5px;font-weight:650;color:#3b4a60;background:#f1f4f9;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ghost{height:24px;border:0;background:none;border-radius:6px;padding:0 7px;font-size:11px;color:#63758e;cursor:pointer;white-space:nowrap}
+.ghost:hover{background:#eef2f8;color:var(--ink)}
+.prow{position:relative;padding:6px 10px 8px;border-bottom:1px solid var(--line2)}
+.prow.hi{background:#fffdf6}
+.prow.hi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#d99a00}
+.p1{display:flex;align-items:center;gap:6px;height:24px}
+.pnm{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.preq{font-size:10px;color:#c0392b;margin-left:-4px;position:relative;top:-2px}
+.p1 .sp{flex:1}
+.pcd{font-family:var(--mono);font-size:10px;color:#a8b2c0;white-space:nowrap}
+.rst{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:#93a0b3;cursor:pointer;opacity:.45}
+.rst .ic{width:12px;height:12px}
+.rst:hover{background:#eef2f8;color:var(--ink);opacity:1}
+.rst.off{opacity:.16;cursor:default;background:none}
+.p2{display:flex;align-items:center;gap:8px;margin-top:3px}
+.pin{position:relative;flex:1;min-width:0}
+.pin input,.pin select{height:28px;width:100%;min-width:0;border:1px solid #e4eaf3;border-radius:7px;background:#fff;font-size:12px;color:var(--body);padding:0 8px;font-family:inherit}
+.pin input[type=number]{font-variant-numeric:tabular-nums}
+.pin select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'><path d='M2.6 4.4 6 7.8l3.4-3.4' fill='none' stroke='%2398a4b6' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px}
+.pin input:focus,.pin select:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px rgba(36,52,200,.07)}
+.pin .unit{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10.5px;color:#a8b2c0;pointer-events:none}
+.pin.has-unit input{padding-right:22px}
+.p2 .meta{flex:0 0 auto;text-align:right}
+.empty{flex:1;display:grid;place-items:center;color:#a8b2c0;font-size:12px;text-align:center;line-height:1.8}
+.empty .big{font-size:18px;display:block;margin-bottom:4px;color:#c8d2e0}
+/* ============ 标注 ============ */
+.anob{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 auto;margin-left:5px;border-radius:999px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:700;line-height:1;cursor:default;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(36,52,200,.3);vertical-align:1px}
+body:not(.ano) .anob{display:none}
+.hl{outline:1.5px dashed var(--accent);outline-offset:3px;border-radius:6px}
+.anolist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin-top:16px;padding-top:16px;border-top:1px solid var(--doc-line)}
+body:not(.ano) .anolist{display:none}
+.an{display:flex;gap:9px;font-size:12px;line-height:1.65;color:#4d5b70}
+.an .n{flex:0 0 auto;width:19px;height:19px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.an b{display:block;font-size:12.5px;font-weight:650;color:var(--ink);margin-bottom:1px}
+.an s{color:#a2adbd;text-decoration:none;border-bottom:1px dashed #cbd5e3}
+/* 对齐网格 */
+.gridlayer{position:absolute;inset:0;z-index:8;display:none;pointer-events:none}
+body.grid .gridlayer{display:block}
+.gridlayer .v{position:absolute;top:0;bottom:0;width:1px;background:rgba(36,52,200,.35)}
+.gridlayer .h{position:absolute;left:0;right:0;height:1px;background:rgba(36,52,200,.35)}
+.gridlayer .h.a{background:rgba(214,31,105,.45)}
+.gridlayer .tag{position:absolute;font-size:9.5px;font-family:var(--mono);color:#2434c8;background:#fff;padding:0 3px;border-radius:3px;transform:translateX(-50%)}
+/* ============ 规范画板 ============ */
+.specgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--doc-line);border-radius:12px;padding:14px 15px;background:#fdfefe}
+.card h4{margin:0 0 3px;font-size:12.5px;font-weight:650;color:var(--ink)}
+.card p.d{margin:0 0 12px;font-size:11.5px;color:#93a0b3;line-height:1.6}
+.icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ibox{border:1px solid #eef2f8;border-radius:9px;padding:8px 8px 6px;background:#fff;min-width:0}
+.ibox .row{display:flex;align-items:center;justify-content:center;gap:2px;height:28px}
+.ibox .mv button,.ibox .rst,.ibox .del{color:#314158;opacity:1}
+.ibox .mv button:disabled{opacity:.24}
+.ibox .rst.off{opacity:.16}
+.ibox .grip{opacity:1;color:#9aa8bb}
+.ibox code{text-align:center}
+.ibox .ic{width:12px;height:12px}
+.ibox .grip .ic{width:8px;height:14px;fill:currentColor;stroke:none}
+.ibox code{display:block;font-family:var(--mono);font-size:9.5px;color:#98a4b6;margin-top:3px}
+.vs{display:flex;align-items:center;gap:10px;font-size:11.5px;color:#66768c;margin-top:2px}
+.vs .old{font-family:var(--mono);color:#a8b2c0;text-decoration:line-through}
+.vs .new{color:var(--ink);font-weight:600}
+table.spec-t{width:100%;border-collapse:collapse;font-size:11.5px}
+table.spec-t th{text-align:left;font-weight:600;color:#93a0b3;font-size:10.5px;padding:0 8px 6px;border-bottom:1px solid var(--line2)}
+table.spec-t td{padding:7px 8px;border-bottom:1px solid #f1f5fa;vertical-align:top;color:#4d5b70}
+table.spec-t td b{color:var(--ink);font-weight:600}
+table.spec-t code{font-family:var(--mono);font-size:10px;color:#5b6b82;background:#f4f7fb;padding:1px 5px;border-radius:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#66768c;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:14px;border-radius:2px;background:var(--accent)}
+.legend i.w{background:#d99a00}
+.legend i.g{background:#e9eff7}
+.hint{font-size:11px;color:#93a0b3;margin-top:10px;line-height:1.7}
+@media (max-width:1180px){.specgrid{grid-template-columns:1fr}}
+/* 设计稿 768 档：三栏堆叠 */
+.stage[data-w="768"] .cols{grid-template-columns:1fr;height:auto}
+.stage[data-w="768"] .col{height:auto}
+.stage[data-w="768"] .col+.col{border-left:0;border-top:1px solid var(--line2)}
+.stage[data-w="768"] .lbody,.stage[data-w="768"] .mbody,.stage[data-w="768"] .pbody{overflow:visible}
+.stage[data-w="768"] .r2{grid-template-columns:120px minmax(0,1fr) 120px}
+</style>
+</head>
+<body class="ano">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-up" viewBox="0 0 12 12"><path d="M2.7 7.6 6 4.3l3.3 3.3"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 12 12"><path d="M2.7 4.4 6 7.7l3.3-3.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 12 12"><path d="M3.1 3.1l5.8 5.8M8.9 3.1 3.1 8.9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 12 12"><path d="M6 2.3v7.4M2.3 6h7.4"/></symbol>
+  <symbol id="i-rst" viewBox="0 0 14 14"><path d="M11.6 7.4A4.6 4.6 0 1 1 10 3.6"/><path d="M10.4 1.5v2.5H7.9"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 10 16"><circle cx="3" cy="3" r="1.05"/><circle cx="7" cy="3" r="1.05"/><circle cx="3" cy="8" r="1.05"/><circle cx="7" cy="8" r="1.05"/><circle cx="3" cy="13" r="1.05"/><circle cx="7" cy="13" r="1.05"/></symbol>
+</svg>
+
+<div class="topbar">
+  <span class="t1">组件装配 · 三栏 UI 优化 v2</span>
+  <span class="t2">品牌A / WS1008 · 真实数据 13 仓位 · 11 组件</span>
+  <span class="sp"></span>
+  <div class="seg" id="seg"><button data-w="1440" class="on">1440</button><button data-w="1280">1280</button><button data-w="768">堆叠 768</button></div>
+  <button class="tbtn on" id="anoBtn">标注</button>
+  <button class="tbtn" id="gridBtn">对齐网格</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= 画板 A ================= -->
+  <section class="board">
+    <div class="bh">
+      <span class="bn">A</span>
+      <span class="bt">三栏装配（优化后）</span>
+      <span class="bd">列头 44 + 上下文 30 三栏同高 · 336 / 448 / 336</span>
+      <span class="sp"></span>
+      <span class="bd">点左栏仓位 → 中栏筛选；点中栏行 → 右栏换参数</span>
+    </div>
+
+    <div class="stage" id="stage" data-w="1440">
+      <div class="page">
+        <div class="pcrumb"><button class="back">← 返回列表</button></div>
+        <div class="phd">
+          <div class="pid"><b>品牌A</b> <i>/</i> <b>WS1008</b> <i>·</i> 料仓 7 <i>·</i> 水冰 4 <i>·</i> 耗材 2</div>
+          <span class="sp"></span>
+          <button class="btn">编辑型号</button>
+        </div>
+
+        <div class="cols">
+          <!-- ---------- 左：仓位 ---------- -->
+          <section class="col L">
+            <div class="ch"><b>仓位</b><span class="cnt" id="slotCnt">13</span><span class="sp"></span>
+              <button class="add" title="新增仓位"><svg class="ic"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="lbody" id="lbody"></div>
+          </section>
+
+          <!-- ---------- 中：组件 ---------- -->
+          <section class="col M">
+            <div class="ch"><b>组件</b><span class="cnt" id="mountCnt">11</span>
+              <div class="fchips" id="fchips">
+                <span class="fchip on" data-f="all">全部</span>
+              </div>
+              <span class="sp"></span>
+              <button class="add" title="添加组件"><svg class="ic"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="th"><span>组件</span><span>仓位</span><span>驱动编码</span><span class="r">顺序</span><span></span></div>
+            <div class="mbody" id="mbody"></div>
+          </section>
+
+          <!-- ---------- 右：参数 ---------- -->
+          <section class="col R">
+            <div class="ch"><b>参数</b><span class="cnt" id="parCnt">2</span><span class="sp"></span>
+              <span class="bchip">品牌A</span>
+              <button class="ghost" id="rstAll">全部恢复继承</button>
+            </div>
+            <div class="ctx"><b id="parComp">研磨器</b><span class="sub" id="parSub">grinder · #1 豆仓</span><span class="sp"></span></div>
+            <div class="pbody" id="pbody"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="gridlayer" id="gridlayer"></div>
+    </div>
+
+    <div class="anolist">
+      <div class="an"><span class="n">1</span><div><b>三段式列头，三栏同高</b>统一 44px 标题行（名词 + 计数）＋ 30px 上下文行（左：分段名；中：列名；右：组件名）。三栏第一屏内容从同一条 y 起，横向扫视不用重新找起点。原先左栏无总标题、中栏多一条筛选条、右栏头部三行，起点全错开。</div></div>
+      <div class="an"><span class="n">2</span><div><b>一套移动控件，三栏同一实现</b>24×24 命中区 + 12px 描边 chevron + 2px 间距；首/末项 <code>disabled</code> 降到 24% 且不可点。原先左栏与右栏用 <s>↑ ↓ 字符</s>、中栏用 <s>实心 SVG 箭头</s>，三套尺寸、两种禁用语义。删除键与移动键同盒，hover 前保持 45% 灰，三栏右端成一条操作带。</div></div>
+      <div class="an"><span class="n">3</span><div><b>左栏卡片只留两行</b>头行「编号 · 名称 · 已装组件 · 容量 · 操作」＋字段行「类型 / 名称 / 编码」三列对齐，高度固定 86px，滚动时不会因内容长短跳动。水冰与耗材不再显示 <code>#1</code>（原先四个资源全是 #1，编号失去意义），改用名称识别。</div></div>
+      <div class="an"><span class="n">4</span><div><b>归属 chip 一套三种</b><code>#2 粉料仓</code> / <code>服务 #2 +1</code> / <code>整机</code>，10.5px、同圆角、同内边距；服务型用绿底区分。中栏与右栏复用同一组件，不再出现「服务 #2 +1」和「#2 粉料仓」两种字号。</div></div>
+      <div class="an"><span class="n">5</span><div><b>说明层只有一条规格</b>11px / #8b929b / 单行省略，句式固定为「前缀 + 值」：<code>范围 1 ~ 20 s</code>、<code>默认 8 s</code>。说明与控件同排、右端对齐成一列，不再单独占第三行。</div></div>
+      <div class="an"><span class="n">6</span><div><b>状态只用一根左竖条</b>蓝 = 当前选中，琥珀 = 已覆盖品牌值（右侧显示 <code>默认 8 s</code>）。三栏同一构型，替代原先「卡片描边 / 整行浅底 / 整块米底」三种写法。</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 画板 B ================= -->
+  <section class="board">
+    <div class="bh"><span class="bn">B</span><span class="bt">规范</span><span class="bd">一套图标 · 一套说明 · 一套状态</span></div>
+
+    <div class="specgrid">
+      <div class="card">
+        <h4>移动与操作图标</h4>
+        <p class="d">三栏共用同一组 symbol。描边 1.9、圆头圆角，与左侧导航箭头同源；不随字号缩放，恒定 12px。</p>
+        <div class="icons">
+          <div class="ibox"><div class="row"><div class="mv"><button><svg class="ic"><use href="#i-up"/></svg></button></div></div><code>↑ 上移 24×24</code></div>
+          <div class="ibox"><div class="row"><div class="mv"><button disabled><svg class="ic"><use href="#i-up"/></svg></button></div></div><code>禁用 24%</code></div>
+          <div class="ibox"><div class="row"><div class="mv"><button><svg class="ic"><use href="#i-dn"/></svg></button></div></div><code>↓ 下移 24×24</code></div>
+          <div class="ibox"><div class="row"><button class="rst"><svg class="ic"><use href="#i-rst"/></svg></button><button class="rst off"><svg class="ic"><use href="#i-rst"/></svg></button></div><code>↺ 恢复 / 无覆盖</code></div>
+          <div class="ibox"><div class="row"><button class="del"><svg class="ic"><use href="#i-x"/></svg></button></div><code>× 删除 45%</code></div>
+          <div class="ibox"><div class="row"><span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span></div><code>拖拽柄 8×14</code></div>
+        </div>
+        <div class="vs"><span class="old">↑ ↓ × ↺</span><span>→</span><span class="new">统一 chevron 图标</span></div>
+      </div>
+
+      <div class="card">
+        <h4>说明层 · 三种用法同一规格</h4>
+        <p class="d">11px / #8b929b，值用 600 加重。不换行、不堆叠，超长省略并保留 title。</p>
+        <div class="sc" style="pointer-events:none;border:1px solid #eef2f8;border-radius:9px;margin-bottom:8px">
+          <div class="r1"><span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span><span class="no">#2</span><span class="snm">粉料仓</span><span class="meta">出料器</span><span class="sp"></span><span class="cap">3kg</span></div>
+        </div>
+        <div class="p2" style="margin:0 0 8px"><div class="pin has-unit"><input value="8"><span class="unit">s</span></div><span class="meta">范围 <em>1 ~ 20</em></span></div>
+        <div class="p2" style="margin:0"><div class="pin has-unit"><input value="10"><span class="unit">s</span></div><span class="meta">默认 <em>8 s</em></span></div>
+        <div class="hint">占用态 → <code>默认 8 s</code>；未占用 → <code>范围 1 ~ 20</code>。两种只用前缀区分，位置与字号不变，扫视时不需要切换解读方式。</div>
+      </div>
+
+      <div class="card">
+        <h4>列头骨架（三栏共用）</h4>
+        <p class="d">44px 标题行：名词 + 计数 + 右端唯一主动作。30px 上下文行承接「当前作用于什么」。</p>
+        <table class="spec-t">
+          <tr><th style="width:52px">栏</th><th>44 标题</th><th>30 上下文</th></tr>
+          <tr><td><b>左</b></td><td>仓位 <code>13</code> ＋</td><td>料仓 <code>7</code> · 水/冰 · 耗材</td></tr>
+          <tr><td><b>中</b></td><td>组件 <code>11</code> ＋ 筛选 chips</td><td>组件 / 仓位 / 驱动编码 / 顺序</td></tr>
+          <tr><td><b>右</b></td><td>参数 <code>2</code> · 品牌A · 恢复</td><td>研磨器 · grinder · #1 豆仓</td></tr>
+        </table>
+        <div class="legend">
+          <span><i></i>选中</span><span><i class="w"></i>已覆盖品牌值</span><span><i class="g"></i>分隔线 #e9eff7</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>改动清单</h4>
+        <table class="spec-t">
+          <tr><th>原问题</th><th>做法</th></tr>
+          <tr><td>上/下移动三套形态</td><td><b>合并为一个 24px 控件</b>，首末项禁用</td></tr>
+          <tr><td>说明有 chip / 行内 / 独立行三种容器</td><td><b>只留一条 11px 说明</b>，与控件同排</td></tr>
+          <tr><td>水冰、耗材卡片都显示 <code>#1</code></td><td>仅料仓显示编号，<b>其余用名称标识</b></td></tr>
+          <tr><td>中栏表头两列空白</td><td>补 <b>「顺序」</b> 列名，删除列归入操作带</td></tr>
+          <tr><td>栏脚「取值来源 品牌A」</td><td>前移为标题行 <b>品牌A chip</b>，省 32px</td></tr>
+          <tr><td>必填 <code>*</code> 与删除常驻抢注意力</td><td><b>删除降 45%</b>，必填缩为 10px 上标</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------------- 数据（与平台 WS1008 一致） ---------------- */
+var SLOTS=[];
+function S_(g,no,type,code,cap,link,spec){ SLOTS.push({g:g,no:no,type:type,name:type,code:code,cap:cap,link:link,spec:spec,key:(g==='tank'?'t'+no:(g==='util'?'u':'c')+type)}); }
+S_('tank',1,'豆仓','CF1','1.2kg','研磨器');
+S_('tank',2,'粉料仓','PW1','3kg','出料器');
+S_('tank',3,'粉料仓','PW2','3kg','出料器');
+S_('tank',4,'粉料仓','PW3','3kg','出料器');
+S_('tank',5,'粉料仓','PW4','3kg','出料器');
+S_('tank',6,'粉料仓','PW5','3kg','出料器');
+S_('tank',7,'粉料仓','PW6','3kg','');
+S_('util',1,'冷水','CW1','8L','制冰器');
+S_('util',1,'热水','HW1','2L','');
+S_('util',1,'常温水','RW1','8L','');
+S_('util',1,'冰','IC1','3kg','制冰器');
+S_('con',1,'杯子','CP1','','','16oz · 500 个');
+S_('con',1,'杯盖','LD1','','','90mm · 500 个');
+
+var MOUNTS=[
+ {id:'a1',nm:'研磨器',cd:'grinder',refs:['t1'],chip:'#1 豆仓',k:'slot'},
+ {id:'a2',nm:'冲泡器',cd:'brewer', refs:['t1'],chip:'服务 #1',k:'srv'},
+ {id:'a3',nm:'出料器',cd:'dispenser',refs:['t2'],chip:'#2 粉料仓',k:'slot'},
+ {id:'a4',nm:'出料器',cd:'dispenser',refs:['t3'],chip:'#3 粉料仓',k:'slot'},
+ {id:'a5',nm:'出料器',cd:'dispenser',refs:['t4'],chip:'#4 粉料仓',k:'slot'},
+ {id:'a6',nm:'出料器',cd:'dispenser',refs:['t5'],chip:'#5 粉料仓',k:'slot'},
+ {id:'a7',nm:'出料器',cd:'dispenser',refs:['t6'],chip:'#6 粉料仓',k:'slot'},
+ {id:'a8',nm:'搅拌器',cd:'stirrer',refs:['t2','t3'],chip:'服务 #2 +1',k:'srv'},
+ {id:'a9',nm:'搅拌器',cd:'stirrer',refs:['t4','t5'],chip:'服务 #4 +1',k:'srv'},
+ {id:'a10',nm:'搅拌器',cd:'stirrer',refs:['t6','t7'],chip:'服务 #6 +1',k:'srv'},
+ {id:'a11',nm:'制冰器',cd:'icemaker',refs:['u冰'],chip:'服务 冰',k:'srv'}
+];
+/* 参数：type / req / meta(范围) / own(默认值) */
+var PARAMS={
+ '研磨器':[{n:'研磨粗细',c:'grind_size',t:'enum',v:'中',opts:['细','中','粗'],req:1,range:'细 · 中 · 粗',own:''},
+          {n:'研磨时间',c:'grind_time',t:'num',v:'10',u:'s',req:0,range:'1 ~ 20',own:'8 s'}],
+ '冲泡器':[{n:'冲泡时间',c:'brew_time',t:'num',v:'25',u:'s',req:1,range:'5 ~ 60',own:''},
+          {n:'水温',c:'water_temp',t:'num',v:'92',u:'℃',req:1,range:'80 ~ 100',own:''},
+          {n:'压力',c:'pressure',t:'num',v:'9',u:'bar',req:0,range:'0 ~ 15',own:''}],
+ '出料器':[{n:'出料速度',c:'out_speed',t:'num',v:'60',u:'g/s',req:0,range:'10 ~ 200',own:''},
+          {n:'出料量',c:'out_qty',t:'num',v:'15',u:'g',req:1,range:'1 ~ 100',own:''},
+          {n:'出料时间',c:'out_time',t:'num',v:'3',u:'s',req:0,range:'1 ~ 30',own:''}],
+ '搅拌器':[{n:'搅拌速度',c:'stir_speed',t:'enum',v:'中',opts:['低','中','高'],req:1,range:'低 · 中 · 高',own:''},
+          {n:'搅拌时间',c:'stir_time',t:'num',v:'5',u:'s',req:1,range:'1 ~ 30',own:''}],
+ '制冰器':[{n:'出冰量',c:'ice_qty',t:'num',v:'60',u:'g',req:1,range:'20 ~ 200',own:''}]
+};
+
+var selSlot='', selRow='a1';
+var TYPEOPTS={tank:['豆仓','粉料仓'],util:['冷水','热水','常温水','冰'],con:['杯子','杯盖']};
+var $=function(s){return document.querySelector(s)};
+var ic=function(id,cls){return '<svg class="ic'+(cls?' '+cls:'')+'"><use href="#'+id+'"/></svg>'};
+
+/* ---------------- 左栏 ---------------- */
+function mvBtn(dir,dis,tag){return '<button '+(dis?'disabled':'')+' data-mv="'+dir+'"'+(tag?' data-t="'+tag+'"':'')+'>'+ic(dir<0?'i-up':'i-dn')+'</button>'}
+function renderL(){
+  var groups=[['tank','料仓'],['util','水 / 冰'],['con','耗材']], h='';
+  groups.forEach(function(g){
+    var list=SLOTS.filter(function(s){return s.g===g[0]});
+    h+='<div class="ctx" style="position:sticky;top:0;z-index:2"><b>'+g[1]+'</b><span class="cnt">'+list.length+'</span><span class="sp"></span></div>';
+    list.forEach(function(s,i){
+      var last=i===list.length-1;
+      h+='<div class="sc'+(selSlot===s.key?' on':'')+'" data-key="'+s.key+'">'+
+        '<div class="r1">'+
+          '<span class="grip" title="拖动排序">'+ic('i-grip')+'</span>'+
+          (s.g==='tank'?'<span class="no">#'+s.no+'</span>':'')+
+          '<span class="snm">'+s.name+'</span>'+
+          (s.spec?'<span class="spec">'+s.spec+'</span>':'<span class="meta">'+(s.link||'未装')+'</span>')+
+          '<span class="sp"></span>'+
+          (s.cap?'<span class="cap">'+s.cap+'</span>':'')+
+          '<div class="mv">'+mvBtn(-1,i===0)+mvBtn(1,last)+'</div>'+
+          '<button class="del" title="删除">'+ic('i-x')+'</button>'+
+        '</div>'+
+        '<div class="r2">'+
+          '<label class="f"><span>类型</span><select>'+
+            (TYPEOPTS[s.g]||[]).map(function(t){return '<option'+(t===s.type?' selected':'')+'>'+t+'</option>'}).join('')+
+          '</select></label>'+
+          '<label class="f"><span>名称</span><input value="'+s.name+'"></label>'+
+          '<label class="f"><span>编码</span><input class="mono" value="'+s.code+'"></label>'+
+        '</div>'+
+      '</div>';
+    });
+  });
+  $('#lbody').innerHTML=h;
+  $('#slotCnt').textContent=SLOTS.length;
+  placeAnno();
+}
+
+/* ---------------- 中栏 ---------------- */
+function renderM(){
+  var list=selSlot? MOUNTS.filter(function(m){return m.refs.indexOf(selSlot)>-1}):MOUNTS;
+  var h=list.map(function(m,i){
+    return '<div class="mrow'+(selRow===m.id?' on':'')+'" data-id="'+m.id+'">'+
+      '<span class="mnm">'+m.nm+'</span>'+
+      '<span class="chip '+(m.k==='srv'?'srv':'')+'" title="'+m.chip+'">'+m.chip+'</span>'+
+      '<span class="mcode">'+m.cd+'</span>'+
+      '<div class="mv">'+mvBtn(-1,i===0)+mvBtn(1,i===list.length-1)+'</div>'+
+      '<button class="del" title="移除组件">'+ic('i-x')+'</button>'+
+    '</div>';
+  }).join('')||'<div class="empty"><span><span class="big">◧</span>该仓位下没有组件</span></div>';
+  $('#mbody').innerHTML=h;
+  $('#mountCnt').textContent=MOUNTS.length;
+  var fc='<span class="fchip'+(!selSlot?' on':'')+'" data-f="all">全部</span>';
+  if(selSlot){
+    var s=SLOTS.filter(function(x){return x.key===selSlot})[0];
+    fc+='<span class="fchip on">'+(s.g==='tank'?'#'+s.no+' '+s.name:s.name)+' · '+list.length+'</span>';
+  }
+  $('#fchips').innerHTML=fc;
+  placeAnno();
+}
+
+/* ---------------- 右栏 ---------------- */
+function renderP(){
+  var m=MOUNTS.filter(function(x){return x.id===selRow})[0]||MOUNTS[0];
+  var ps=PARAMS[m.nm]||[];
+  var own=ps.filter(function(p){return p.own}).length;
+  $('#parCnt').textContent=ps.length;
+  $('#parComp').textContent=m.nm;
+  $('#parSub').textContent=m.cd+' · '+m.chip;
+  var h=ps.map(function(p,i){
+    var ctl;
+    if(p.t==='enum'){
+      ctl='<div class="pin"><select>'+p.opts.map(function(o){return '<option'+(o===p.v?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>';
+    }else{
+      ctl='<div class="pin has-unit"><input type="number" value="'+p.v+'"><span class="unit">'+p.u+'</span></div>';
+    }
+    var meta=p.own? ('默认 <em>'+p.own+'</em>') : ('范围 <em>'+p.range+'</em>');
+    return '<div class="prow'+(p.own?' hi':'')+'">'+
+      '<div class="p1"><span class="grip">'+ic('i-grip')+'</span>'+
+        '<span class="pnm">'+p.n+'</span>'+(p.req?'<span class="preq">*</span>':'')+
+        '<span class="sp"></span><span class="pcd">'+p.c+'</span>'+
+        '<div class="mv">'+mvBtn(-1,i===0)+mvBtn(1,i===ps.length-1)+'</div>'+
+        '<button class="rst'+(p.own?'':' off')+'" title="恢复继承">'+ic('i-rst')+'</button>'+
+      '</div>'+
+      '<div class="p2">'+ctl+'<span class="meta">'+meta+'</span></div>'+
+    '</div>';
+  }).join('');
+  $('#pbody').innerHTML=h;
+  $('#rstAll').style.visibility=own?'visible':'hidden';
+  placeAnno();
+}
+
+/* ---------------- 交互 ---------------- */
+function swapArr(a,i,j){var t=a[i];a[i]=a[j];a[j]=t;}
+var ANNO=[
+ {n:1,sel:'.col.L .ch b',box:'.col.L .ch'},
+ {n:2,sel:'.col.M .mrow .mnm',box:'.col.M .mrow'},
+ {n:3,sel:'.col.L .sc .snm',box:'.col.L .sc'},
+ {n:4,sel:'.col.M .mrow .chip',box:'.col.M .mrow'},
+ {n:5,sel:'.col.R .prow .pcd',box:'.col.R .prow'},
+ {n:6,sel:'.col.R .prow.hi .pnm',box:'.col.R .prow.hi'}
+];
+function placeAnno(){
+  document.querySelectorAll('.anob').forEach(function(e){e.remove()});
+  if(!document.body.classList.contains('ano')) return;
+  ANNO.forEach(function(a){
+    var el=document.querySelector(a.sel); if(!el) return;
+    var b=document.createElement('span'); b.className='anob'; b.textContent=a.n;
+    b.addEventListener('mouseenter',function(){var t=document.querySelector(a.box); if(t)t.classList.add('hl')});
+    b.addEventListener('mouseleave',function(){var t=document.querySelector(a.box); if(t)t.classList.remove('hl')});
+    el.appendChild(b);
+  });
+}
+document.addEventListener('click',function(e){
+  var mv=e.target.closest('.mv button');
+  if(mv && !mv.disabled){
+    var dir=+mv.dataset.mv;
+    var sc=mv.closest('.sc'), mr=mv.closest('.mrow'), pr=mv.closest('.prow');
+    if(sc){
+      var s=SLOTS.filter(function(x){return x.key===sc.dataset.key})[0];
+      var idx=[]; SLOTS.forEach(function(x,i){ if(x.g===s.g) idx.push(i); });
+      var i=SLOTS.indexOf(s), j=idx[idx.indexOf(i)+dir];
+      if(j!=null) swapArr(SLOTS,i,j);
+      renderL(); renderM(); renderP();
+    } else if(mr){
+      var m=MOUNTS.filter(function(x){return x.id===mr.dataset.id})[0];
+      var view=selSlot? MOUNTS.filter(function(x){return x.refs.indexOf(selSlot)>-1}):MOUNTS;
+      var b=view[view.indexOf(m)+dir];
+      if(b) swapArr(MOUNTS,MOUNTS.indexOf(m),MOUNTS.indexOf(b));
+      renderM(); renderP();
+    } else if(pr){
+      var list=PARAMS[$('#parComp').textContent]||[];
+      var k=[].slice.call(pr.parentNode.children).indexOf(pr);
+      if(list[k+dir]) swapArr(list,k,k+dir);
+      renderP();
+    }
+    e.stopPropagation(); return;
+  }
+  var card=e.target.closest('.sc');
+  if(card){
+    selSlot = selSlot===card.dataset.key? '' : card.dataset.key;
+    if(selSlot){
+      var vs=MOUNTS.filter(function(m){return m.refs.indexOf(selSlot)>-1});
+      if(!vs.some(function(m){return m.id===selRow})) selRow=vs.length? vs[0].id : '';
+    }
+    renderL(); renderM(); renderP(); return;
+  }
+  var row=e.target.closest('.mrow');
+  if(row){ selRow=row.dataset.id; renderM(); renderP(); return; }
+  var fc=e.target.closest('.fchip');
+  if(fc){ selSlot=''; renderL(); renderM(); renderP(); }
+});
+
+$('#seg').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
+  $('#stage').dataset.w=b.dataset.w; buildGrid();
+});
+$('#anoBtn').addEventListener('click',function(){ body.classList.toggle('ano'); this.classList.toggle('on'); placeAnno(); });
+$('#gridBtn').addEventListener('click',function(){ body.classList.toggle('grid'); this.classList.toggle('on'); });
+var body=document.body;
+
+/* 对齐网格线 */
+function buildGrid(){
+  var g=$('#gridlayer'); if(!g) return;
+  var cols=document.querySelector('.cols'); if(!cols) return;
+  var cr=cols.getBoundingClientRect(), sr=$('#stage').getBoundingClientRect();
+  var ox=cr.left-sr.left, oy=cr.top-sr.top;
+  var w=cols.clientWidth, h=cols.clientHeight;
+  var c1=Math.round(w*0.3), c2=Math.round(w*0.7);
+  var html='';
+  [0,c1,c2,w].forEach(function(x){ html+='<div class="v" style="left:'+(ox+x)+'px;top:'+oy+'px;height:'+h+'px"></div>'; });
+  html+='<div class="h a" style="left:'+ox+'px;top:'+(oy+44)+'px;width:'+w+'px"></div>';
+  html+='<div class="h a" style="left:'+ox+'px;top:'+(oy+74)+'px;width:'+w+'px"></div>';
+  html+='<span class="tag" style="left:'+(ox+c1/2)+'px;top:'+(oy+22)+'px">336 / 3fr</span>';
+  html+='<span class="tag" style="left:'+(ox+(c1+c2)/2)+'px;top:'+(oy+22)+'px">448 / 4fr</span>';
+  html+='<span class="tag" style="left:'+(ox+(c2+w)/2)+'px;top:'+(oy+22)+'px">336 / 3fr</span>';
+  html+='<span class="tag" style="left:'+(ox+w+14)+'px;top:'+(oy+38)+'px">44</span>';
+  html+='<span class="tag" style="left:'+(ox+w+14)+'px;top:'+(oy+68)+'px">30</span>';
+  g.innerHTML=html;
+}
+
+renderL(); renderM(); renderP();
+setTimeout(buildGrid,60);
+window.addEventListener('resize',buildGrid);
+</script>
+</body>
+</html>

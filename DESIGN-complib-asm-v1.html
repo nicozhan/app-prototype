@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计稿 v1 · 装配排序 + 组件库参数排序</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#f5f8fc;--card:#fff;--ink:#020618;--body:#314158;--muted:#62748e;--line:#d9e1ec;--line2:#e9eff7;
+--accent:#2434c8;--accent-hover:#1e2ba8;--accent-soft:#eef0ff;--accent-line:#ccd3f7;
+--ok:#0f7b5b;--ok-soft:#e7f6ef;--warn:#946200;--warn-soft:#fff5df;--danger:#c0392b;--danger-soft:#fdecea;
+--r:16px;--r-sm:10px;--shadow:0 10px 30px rgba(15,23,42,.04);
+--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+--mark:#e8453c;
+}
+body{font:14px/1.55 'Inter',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--body);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--body);border-radius:9px;padding:6px 12px;line-height:1.35;transition:.12s}
+button:hover{border-color:#c3cfe0;background:#f8fafc;color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(36,52,200,.18)}
+button.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
+input,select{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,52,200,.1)}
+input.bad,select.bad{border-color:#e0938a;background:#fffafa}
+
+/* ============ 顶部设计栏 ============ */
+.dbar{position:sticky;top:0;z-index:60;height:54px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#0d1424;color:#cbd6e8;border-bottom:1px solid #1e2942}
+.dbar .dm{width:24px;height:24px;border-radius:7px;background:#2f43d4;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.dbar b{font-size:13px;font-weight:600;color:#fff;letter-spacing:.1px}
+.dbar .sub{font-size:11.5px;color:#8496b3;margin-left:2px}
+.dbar .sp{flex:1}
+.seg{display:flex;background:#18213a;border:1px solid #26324f;border-radius:8px;padding:2px;gap:2px}
+.seg button{background:transparent;border:0;color:#93a4c0;font-size:12px;padding:4px 10px;border-radius:6px}
+.seg button:hover{background:#202b47;color:#dbe4f3}
+.seg button.on{background:#2f43d4;color:#fff;font-weight:600}
+.dbar .dbtn{background:#18213a;border-color:#26324f;color:#b9c7dd;font-size:12px;padding:5px 11px}
+.dbar .dbtn:hover{background:#202b47;border-color:#35456a;color:#fff}
+.dbar .dbtn.on{background:#e8453c;border-color:#e8453c;color:#fff}
+
+/* ============ 画板 ============ */
+.page{padding:0 0 0 0;transition:padding-right .2s}
+.stage{position:relative;max-width:1440px;margin:0 auto;background:var(--bg);min-height:calc(100vh - 54px);transition:max-width .18s}
+body[data-view="host"] .stage{max-width:1000px;box-shadow:0 0 0 1px #dbe3ee,0 24px 60px rgba(15,23,42,.08)}
+body[data-view="narrow"] .stage{max-width:768px;box-shadow:0 0 0 1px #dbe3ee,0 24px 60px rgba(15,23,42,.08)}
+body.ano .page{padding-right:332px}
+main{padding:18px 26px 64px}
+
+.crumbs{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.crumbs .lnk{border:0;background:none;padding:0;color:var(--muted);font-size:12.5px}
+.crumbs .lnk:hover{color:var(--accent);background:none;border:0}
+.crumbs i{color:#b6c1d1;font-style:normal}
+.crumbs b{color:var(--ink);font-weight:600}
+
+.hd{display:flex;align-items:flex-start;gap:18px;margin-bottom:16px}
+.hd h1{font-size:23px;font-weight:700;letter-spacing:-.3px;line-height:1.25;color:var(--ink)}
+.hd h1 span{color:#b6c1d1;font-weight:400;margin:0 3px}
+.hd .meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.hd .sp{flex:1}
+.hd .acts{display:flex;gap:8px;flex:0 0 auto}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:#4a5b73;background:#f8fafc;white-space:nowrap}
+.tag.b{background:var(--accent-soft);border-color:var(--accent-line);color:#1b2a9c}
+.tag.g{background:var(--ok-soft);border-color:#c6e9d9;color:var(--ok)}
+.tag.y{background:var(--warn-soft);border-color:#f0dfb4;color:var(--warn)}
+.tag.r{background:var(--danger-soft);border-color:#f2d2cd;color:var(--danger)}
+.sumbar{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin-left:8px}
+.sumbar b{color:var(--ink);font-weight:600}
+.dot{width:3px;height:3px;border-radius:99px;background:#c3cee0}
+
+/* ============ 4 : 6 ============ */
+.absplit{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
+.p-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line2)}
+.p-h b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.p-h .sp{flex:1}
+
+/* 左栏 */
+.l .p-b{padding:10px 12px 14px}
+@media(min-width:821px){body:not([data-view="narrow"]) .l .p-b{max-height:calc(100vh - 286px);min-height:380px;overflow:auto;padding-right:8px}}
+.l .p-b::-webkit-scrollbar{width:8px}
+.l .p-b::-webkit-scrollbar-thumb{background:#dbe3ee;border-radius:8px;border:2px solid #fff}
+.grp{display:flex;align-items:center;gap:7px;padding:10px 4px 7px;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#93a2b8}
+.grp:first-child{padding-top:2px}
+.grp .num{font-weight:600;color:#b6c1d1;font-family:var(--mono);font-size:11px}
+.grp .sp{flex:1}
+.grp .add{border:1px dashed var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:2px 8px;border-radius:7px;font-weight:500;letter-spacing:0}
+.grp .add:hover{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+
+.slot{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 11px 11px;margin-bottom:7px;transition:.12s;cursor:pointer}
+.slot:hover{border-color:#c6d2e2;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.slot.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,52,200,.08)}
+.sc-h{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.sc-h .no{font-family:var(--mono);font-size:11px;font-weight:700;color:#8b9ab1;flex:0 0 auto}
+.sc-h .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:1px 7px;border-radius:6px;background:#f4f7fb;border:1px solid var(--line2);color:#5b6a80;white-space:nowrap;line-height:16px}
+.chip.ok{background:var(--ok-soft);border-color:#c9ecdc;color:var(--ok)}
+.chip.un{background:#fff;border-color:#e3e9f3;color:#9aa8bd}
+.t .chip{max-width:158px;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:17px}
+.chip.srv{background:var(--accent-soft);border-color:var(--accent-line);color:#1b2a9c}
+.capwrap{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#8b9ab1;white-space:nowrap;margin-right:6px}
+.capwrap .cv{color:#4a5b73;font-weight:500}
+.capwrap .cv.ph{color:#b6c1d1}
+.capwrap input{width:62px;padding:2px 6px;font-size:11px;border-radius:6px}
+.capwrap .ok{font-size:10.5px;padding:2px 6px;border-radius:6px;background:var(--accent);border-color:var(--accent);color:#fff}
+.capwrap .no2{font-size:10.5px;padding:2px 6px;border-radius:6px}
+.ctl{display:flex;align-items:center;gap:1px;margin-left:2px}
+.ctl .ib{width:21px;height:21px;padding:0;border-radius:6px;border-color:transparent;background:transparent;color:#8b9ab1;font-size:11px;display:grid;place-items:center;line-height:1}
+.ctl .ib:hover{background:#f1f5fa;color:var(--ink);border-color:transparent}
+.ctl .ib:disabled{opacity:.26;cursor:default;background:transparent}
+
+.sc-f{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;gap:6px}
+.sc-f label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#8b9ab1;letter-spacing:.02em;min-width:0}
+.sc-f input,.sc-f select{padding:4px 7px;font-size:12.5px;border-radius:7px;height:27px;min-width:0}
+.sc-f .mono{font-family:var(--mono);font-size:11.5px;letter-spacing:.02em}
+.sc-f2{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:6px;margin-top:6px}
+.sc-f2 label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#8b9ab1}
+.sc-f2 input{height:26px;padding:3px 7px;font-size:12px}
+.sc-err{display:none;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:var(--danger);background:var(--danger-soft);border:1px solid #f3d5d0;border-radius:7px;padding:4px 8px}
+.sc-err.on{display:flex}
+/* 仓位排序（与组件表同构） */
+.slot .grip{color:#aab8cb;cursor:grab;font-size:12px;user-select:none;padding:2px 4px 2px 1px;margin-left:-2px;line-height:1;flex:0 0 auto;border-radius:4px}
+.slot .grip:hover{background:#f1f5fa}
+.slot .grip:hover{color:#5b6a80}
+.slot .grip:active{cursor:grabbing}
+.slot.dragging{opacity:.4;border-style:dashed}
+.slot.over-top{border-color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+.slot.over-bot{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.slot.nodrop{opacity:.34}
+@keyframes fl{0%{box-shadow:0 0 0 3px rgba(36,52,200,.26)}100%{box-shadow:0 0 0 0 rgba(36,52,200,0)}}
+.slot.flash{animation:fl .75s ease-out}
+.grp.hot{background:var(--accent-soft);border-radius:8px;box-shadow:inset 0 0 0 1px var(--accent-line)}
+.sc-note{display:flex;gap:5px;margin-top:6px;font-size:10.5px;color:#93a2b8;line-height:1.5}
+
+/* 右栏 */
+.r .p-b{padding:0}
+.r .p-h{border-bottom:1px solid var(--line2)}
+.t{width:100%;border-collapse:collapse;table-layout:fixed}
+.t col.c-grip{width:26px}
+.t col.c-slot{width:168px}
+.t col.c-code{width:106px}
+.t col.c-p{width:52px}
+.t col.c-o{width:72px}
+.t col.c-x{width:42px}
+.t th{font-size:11px;font-weight:700;letter-spacing:.03em;color:#8b9ab1;text-align:left;padding:9px 8px;background:#f8fafc;border-bottom:1px solid var(--line2);white-space:nowrap}
+.t td{padding:9px 8px;overflow:hidden;border-bottom:1px solid var(--line2);vertical-align:middle;font-size:13px}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover{background:#fafcff}
+.t tbody tr.dragging{opacity:.4;background:var(--accent-soft)}
+.t tbody tr.over-top td{box-shadow:inset 0 2px 0 var(--accent)}
+.t tbody tr.over-bot td{box-shadow:inset 0 -2px 0 var(--accent)}
+.t .grip{color:#b6c1d1;cursor:grab;font-size:12px;user-select:none;display:inline-block;padding:0 3px}
+.t .grip:active{cursor:grabbing}
+.nm-l{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.nm-l b{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.cnoc{font-family:var(--mono);font-size:10px;color:#7d8ba3;background:#f6f8fc;border:1px solid var(--line2);border-radius:5px;padding:0 5px;line-height:16px;white-space:nowrap}
+
+.t .code{width:100%;border:1px solid transparent;background:transparent;font-family:var(--mono);font-size:11.5px;color:#5b6a80;padding:3px 5px;border-radius:6px}
+.t .code:hover{background:#f6f8fc;border-color:var(--line2)}
+.t .code:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,52,200,.1);color:var(--ink)}
+.t .pill{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f6f8fc;border:1px solid var(--line2);color:#4a5b73;min-width:44px}
+.t .pill:hover{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.t .oc{display:flex;gap:1px}
+.t .oc button{width:21px;height:21px;padding:0;border-radius:6px;border-color:transparent;background:transparent;color:#8b9ab1;font-size:11px;display:grid;place-items:center}
+.t .oc button:hover{background:#f1f5fa;color:var(--ink);border-color:transparent}
+.t .oc button:disabled{opacity:.26;background:transparent;cursor:default}
+.t .x{width:22px;height:22px;padding:0;border-radius:6px;border-color:transparent;background:transparent;color:#b6c1d1;font-size:14px;display:grid;place-items:center}
+.t .x:hover{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.empty{padding:26px 18px;text-align:center;color:#9aa8bd;font-size:12.5px}
+
+/* 窄屏 */
+body[data-view="narrow"] .absplit{grid-template-columns:1fr}
+body[data-view="narrow"] .l .p-b{max-height:none}
+body[data-view="narrow"] .sc-f{grid-template-columns:1fr 1fr}
+body[data-view="narrow"] .sc-f .f-n{grid-column:1 / -1;order:-1}
+@media(max-width:1180px){
+  .t col.c-slot{width:140px}
+  .t col.c-code{width:92px}
+  .t col.c-o{width:66px}
+}
+body[data-view="host"] .t col.c-slot{width:140px}
+body[data-view="host"] .t col.c-code{width:92px}
+body[data-view="host"] .t col.c-o{width:66px}
+body[data-view="narrow"] .t col.c-code{width:96px}
+body[data-view="narrow"] .t col.c-o{width:66px}
+body[data-view="narrow"] .h1wrap{}
+body[data-view="narrow"] main{padding:16px}
+
+/* ============ 画板分隔 + 组件库参数 ============ */
+.sep{display:flex;align-items:center;gap:9px;margin:4px 0 14px}
+.sep .sn{width:19px;height:19px;border-radius:5px;background:#0d1424;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.sep .st{font-size:11px;font-weight:700;letter-spacing:.07em;color:#8b9ab1;white-space:nowrap}
+.sep .sl{flex:1;height:1px;background:var(--line)}
+#boardB{margin-top:30px;padding-top:24px;border-top:1px dashed #cbd6e6}
+.defs .p-b{padding:0}
+.dt{width:100%;border-collapse:collapse;table-layout:fixed}
+.dt col.d-grip{width:26px}
+.dt col.d-no{width:38px}
+.dt col.d-name{width:220px}
+.dt col.d-code{width:190px}
+.dt col.d-type{width:80px}
+.dt col.d-def{width:104px}
+.dt col.d-range{width:260px}
+.dt col.d-req{width:56px}
+.dt col.d-o{width:68px}
+.dt col.d-x{width:44px}
+.dt th{font-size:11px;font-weight:700;letter-spacing:.03em;color:#8b9ab1;text-align:left;padding:9px 8px;background:#f8fafc;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dt td{padding:11px 8px;border-bottom:1px solid var(--line2);vertical-align:middle;font-size:12.5px;overflow:hidden}
+.dt tbody tr:last-child td{border-bottom:0}
+.dt tbody tr:hover{background:#fafcff}
+.dt tbody tr.dragging{opacity:.4;background:var(--accent-soft)}
+.dt tbody tr.over-top td{box-shadow:inset 0 2px 0 var(--accent)}
+.dt tbody tr.over-bot td{box-shadow:inset 0 -2px 0 var(--accent)}
+.dt .grip{color:#aab8cb;cursor:grab;font-size:12px;user-select:none;display:inline-block;padding:0 3px}
+.dt .grip:active{cursor:grabbing}
+.dt .idx{font-family:var(--mono);font-size:11px;font-weight:700;color:#8b9ab1}
+.dt .nm{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .pcode{font-family:var(--mono);font-size:11px;color:#7d8ba3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .dv{color:#314158;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .rg{color:#8b9ab1;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .ds{color:#62748e;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .rq{color:#8b9ab1;font-size:11.5px}
+.dt .oc{display:flex;gap:1px}
+.dt .oc button{width:21px;height:21px;padding:0;border-radius:6px;border-color:transparent;background:transparent;color:#8b9ab1;font-size:11px;display:grid;place-items:center}
+.dt .oc button:hover{background:#f1f5fa;color:var(--ink);border-color:transparent}
+.dt .oc button:disabled{opacity:.26;background:transparent;cursor:default}
+.dt .x{width:22px;height:22px;padding:0;border-radius:6px;border-color:transparent;background:transparent;color:#b6c1d1;font-size:14px;display:grid;place-items:center}
+.dt .x:hover{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.tc{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--line2);background:#f4f7fb;color:#5b6a80;white-space:nowrap;line-height:16px}
+.tc.number{background:#eef4ff;border-color:#d6e2fb;color:#2b4a8b}
+.tc.enum{background:#f4efff;border-color:#e2d8fb;color:#5b3fb0}
+.tc.text{background:#f0f7f4;border-color:#d6e9e0;color:#1c6b52}
+.tip{display:flex;gap:8px;padding:10px 16px;background:#f8fbff;border-top:1px solid var(--line2);font-size:11.5px;color:#62748e;line-height:1.65}
+.tip .ic{flex:0 0 auto;color:#93a2b8;font-size:12px;line-height:1.5}
+.tip b{color:#314158;font-weight:600}
+.defs .p-h .ref{font-size:11.5px;color:#93a2b8}
+@media(max-width:1180px){
+  .dt col.d-name{width:168px}
+  .dt col.d-code{width:148px}
+  .dt col.d-def{width:92px}
+  .dt col.d-range{width:206px}
+  .dt col:nth-child(8){display:none}
+  .dt th:nth-child(8),.dt td:nth-child(8){display:none}
+  .t .cnoc{display:none}
+}
+body.ano .dt col.d-name{width:170px}
+body.ano .dt col.d-code{width:150px}
+body.ano .dt col.d-def{width:92px}
+body.ano .dt col.d-range{width:212px}
+body.ano .dt col:nth-child(8){display:none}
+body.ano .dt th:nth-child(8),body.ano .dt td:nth-child(8){display:none}
+body.ano .t .cnoc{display:none}
+body[data-view="narrow"] .defs .p-b{overflow-x:auto}
+body[data-view="narrow"] .dt{min-width:0}
+body[data-view="narrow"] .dt col.d-name{width:150px}
+body[data-view="narrow"] .dt col.d-code{width:132px}
+body[data-view="narrow"] .dt col.d-def{width:84px}
+body[data-view="narrow"] .dt col:nth-child(7){display:none}
+body[data-view="narrow"] .dt th:nth-child(7),body[data-view="narrow"] .dt td:nth-child(7){display:none}
+
+/* ============ 参数弹窗 ============ */
+.mask{position:fixed;inset:0;background:rgba(10,18,34,.42);display:none;place-items:center;z-index:80;padding:20px}
+.mask.on{display:grid}
+.dlg{width:700px;max-width:calc(100vw - 40px);background:#fff;border-radius:14px;box-shadow:0 30px 70px rgba(9,16,32,.28);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+.dlg-h{display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.dlg-h b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.dlg-h .sp{flex:1}
+.dlg-h .x{width:26px;height:26px;border-radius:7px;border-color:transparent;background:transparent;color:#9aa8bd;font-size:16px;padding:0}
+.dlg-h .x:hover{background:#f1f5fa;color:var(--ink)}
+.dlg-n{display:flex;align-items:flex-start;gap:7px;margin:12px 18px 0;padding:8px 11px;border-radius:8px;background:var(--accent-soft);color:#1b2a9c;font-size:11.5px;line-height:1.6}
+.dlg-n b{font-weight:600}
+.dlg-b{padding:10px 18px 6px;overflow:auto}
+.pt{width:100%;border-collapse:collapse;table-layout:fixed}
+.pt th{font-size:11px;font-weight:700;color:#8b9ab1;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2);background:#f8fafc;white-space:nowrap}
+.pt td{padding:7px 8px;border-bottom:1px solid var(--line2);font-size:12.5px;vertical-align:middle}
+.pt col.p1{width:118px}.pt col.p2{width:112px}.pt col.p3{width:150px}.pt col.p4{width:92px}.pt col.p5{width:44px}.pt col.p6{width:92px}
+.pt .pn{font-weight:600;color:var(--ink)}
+.pt .req{display:inline-block;width:5px;height:5px;border-radius:99px;background:var(--mark);margin-left:4px;vertical-align:middle}
+.pt .code{font-family:var(--mono);font-size:11px;color:#7d8ba3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink)}
+.pv .ov{font-size:10px;color:#1b2a9c;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:5px;padding:0 5px;line-height:15px}
+.pen{width:20px;height:20px;padding:0;border-color:transparent;background:transparent;color:#8b9ab1;display:inline-grid;place-items:center;border-radius:5px}
+.pen:hover{background:#f1f5fa;color:var(--accent);border-color:transparent}
+.pen svg{width:12px;height:12px}
+.editc{display:flex;align-items:center;gap:4px}
+.editc input,.editc select{height:26px;padding:3px 6px;font-size:12px;border-radius:6px}
+.editc .ok{width:24px;height:24px;padding:0;background:var(--accent);border-color:var(--accent);color:#fff;border-radius:6px;font-size:12px}
+.editc .no{width:24px;height:24px;padding:0;border-radius:6px;font-size:12px;color:var(--muted)}
+.pt tr.editing{background:#fbfcff}
+.pt .rst{font-size:11px;padding:2px 7px;border-radius:6px;border-color:var(--line);color:var(--muted);background:#fff}
+.pt .rst:hover{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.pt .nil{color:#c3cee0;font-size:11px}
+.dlg-f{display:flex;align-items:center;gap:8px;padding:11px 18px;border-top:1px solid var(--line2);background:#fcfdff}
+.dlg-f .hint{font-size:11.5px;color:#93a2b8}
+.dlg-f .sp{flex:1}
+
+/* ============ 标注 ============ */
+.pin{position:absolute;width:21px;height:21px;border-radius:50%;background:var(--mark);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 4px 10px rgba(232,69,60,.35);transform:translate(-50%,-50%);z-index:30;pointer-events:none;border:2px solid #fff}
+.spec{position:fixed;right:0;top:54px;bottom:0;width:332px;background:#fff;border-left:1px solid var(--line);overflow:auto;z-index:55;transform:translateX(100%);transition:transform .2s;padding:16px 16px 40px}
+body.ano .spec{transform:none}
+.spec h3{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.spec .sh{font-size:11.5px;color:#93a2b8;margin-bottom:14px;line-height:1.6}
+.note{display:flex;gap:9px;padding:10px 2px;border-bottom:1px dashed var(--line2);cursor:default}
+.note:last-child{border-bottom:0}
+.note .n{width:19px;height:19px;flex:0 0 19px;border-radius:50%;background:var(--mark);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.note b{display:block;font-size:12.5px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.note p{font-size:11.5px;color:#62748e;line-height:1.6}
+.note.hl{background:#fff7f6;border-radius:8px}
+.spec .sec{margin-top:16px;padding-top:12px;border-top:1px solid var(--line2)}
+.spec .sec h4{font-size:11px;font-weight:700;letter-spacing:.06em;color:#93a2b8;margin-bottom:6px}
+.spec .kv{display:flex;gap:8px;font-size:11.5px;line-height:1.7}
+.spec .kv span{flex:0 0 54px;color:#93a2b8}
+.spec .kv em{font-style:normal;color:#314158}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:#0d1424;color:#fff;font-size:12.5px;padding:9px 15px;border-radius:9px;box-shadow:0 12px 30px rgba(9,16,32,.28);opacity:0;pointer-events:none;transition:.18s;z-index:120;max-width:80vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body data-view="desktop">
+
+<div class="dbar">
+  <span class="dm">D</span>
+  <div>
+    <b>设计稿 v1 · 装配与参数顺序</b>
+    <span class="sub">仓位 / 组件 / 参数 统一「拖拽 + ↑↓」排序</span>
+  </div>
+  <div class="sp"></div>
+  <div class="seg" id="seg">
+    <button data-v="desktop" class="on">桌面</button>
+    <button data-v="host">宿主 1000</button>
+    <button data-v="narrow">窄屏 768</button>
+  </div>
+  <button class="dbtn" id="anoBtn">显示设计标注</button>
+</div>
+
+<div class="page">
+<div class="stage" id="stage">
+<main>
+  <div class="sep"><span class="sn">A</span><span class="st">型号装配 · 仓位与组件排序</span><span class="sl"></span></div>
+
+  <div class="crumbs">
+    <button class="lnk">组件库</button><i>›</i>
+    <button class="lnk">品牌 &amp; 型号</button><i>›</i>
+    <span>品牌A</span><i>›</i><b>WS1008</b>
+  </div>
+
+  <div class="hd">
+    <div>
+      <h1>WS1008 <span>·</span> 全功能咖啡机</h1>
+      <div class="meta">
+        <span class="tag b">品牌A</span>
+        <span class="tag g">在用</span>
+        <span class="sumbar">
+          <span>料仓 <b>7</b></span><span class="dot"></span>
+          <span>水冰 <b>4</b></span><span class="dot"></span>
+          <span>耗材 <b>2</b></span><span class="dot"></span>
+          <span>已装组件 <b id="mtCount">11</b></span>
+        </span>
+      </div>
+    </div>
+    <div class="sp"></div>
+    <div class="acts">
+      <button>预览配方</button>
+      <button class="primary">完成编辑</button>
+    </div>
+  </div>
+
+  <div class="absplit">
+    <!-- 左：仓位 -->
+    <section class="panel l">
+      <div class="p-h"><b>仓位与耗材</b><span class="tag" id="slotCount">13</span><div class="sp"></div><span style="font-size:11.5px;color:#93a2b8">失焦即保存 · 可拖拽排序</span></div>
+      <div class="p-b" id="slotBox"></div>
+    </section>
+
+    <!-- 右：组件 -->
+    <section class="panel r">
+      <div class="p-h"><b>组件</b><span class="tag" id="rowCount">11</span><div class="sp"></div><button class="primary" style="font-size:12px;padding:4px 10px">+ 添加组件</button></div>
+      <div class="p-b">
+        <table class="t" id="tbl">
+          <colgroup><col class="c-grip"><col><col class="c-slot"><col class="c-code"><col class="c-p"><col class="c-o"><col class="c-x"></colgroup>
+          <thead><tr>
+            <th></th><th>组件</th><th>仓位</th><th>驱动编码</th><th>参数</th><th>排序</th><th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="rowsEmpty" style="display:none">还没有组件，点右上角「+ 添加组件」</div>
+      </div>
+    </section>
+  </div>
+
+  <section id="boardB">
+    <div class="sep"><span class="sn">B</span><span class="st">组件库 · 参数定义顺序</span><span class="sl"></span></div>
+
+    <div class="crumbs">
+      <button class="lnk">组件库</button><i>›</i>
+      <button class="lnk">组件</button><i>›</i>
+      <b>研磨器</b>
+    </div>
+
+    <div class="hd">
+      <div>
+        <h1>研磨器 <span>·</span> CMP-101</h1>
+        <div class="meta">
+          <span class="tag b">驱动 grinder</span>
+          <span class="tag" id="defTag">参数 4 项</span>
+          <span class="sumbar">
+            <span>引用型号 <b>1</b></span><span class="dot"></span>
+            <span>实例 <b>1</b></span><span class="dot"></span>
+            <span>最后修改 <b>昨天 17:20</b></span>
+          </span>
+        </div>
+      </div>
+      <div class="sp"></div>
+      <div class="acts">
+        <button>复制参数</button>
+        <button class="primary">+ 新增参数</button>
+      </div>
+    </div>
+
+    <section class="panel defs">
+      <div class="p-h"><b>参数定义</b><span class="tag" id="defCount">4</span><div class="sp"></div>
+        <span class="ref">顺序 = 装配弹窗 / 配方界面 / 导出列</span></div>
+      <div class="p-b">
+        <table class="dt">
+          <colgroup><col class="d-grip"><col class="d-no"><col class="d-name"><col class="d-code"><col class="d-type"><col class="d-def"><col class="d-range"><col><col class="d-req"><col class="d-o"><col class="d-x"></colgroup>
+          <thead><tr><th></th><th>序</th><th>参数名</th><th>参数编码</th><th>类型</th><th>默认值</th><th>范围 / 枚举</th><th>说明</th><th>必填</th><th>排序</th><th></th></tr></thead>
+          <tbody id="defRows"></tbody>
+        </table>
+      </div>
+      <div class="tip"><span class="ic">↕</span><span>拖动或 <b>↑ ↓</b> 只改变<b>顺序</b>，不改参数身份：已有实例的取值与覆盖、通讯地址映射（按参数编码绑定）都不受影响；新增参数默认排到末位。</span></div>
+    </section>
+  </section>
+</main>
+</div>
+</div>
+
+<!-- 参数弹窗 -->
+<div class="mask" id="mask">
+  <div class="dlg" role="dialog" aria-modal="true">
+    <div class="dlg-h">
+      <b id="dlgTitle">装配参数</b>
+      <span class="tag b" id="dlgBrand">品牌A</span>
+      <div class="sp"></div>
+      <button class="x" id="dlgX">×</button>
+    </div>
+    <div class="dlg-n">
+      <span>参数取值按<b>品牌</b>保存。本弹窗修改只影响「品牌A」下的该组件实例，可通过「恢复继承模板」撤销覆盖。</span>
+    </div>
+    <div class="dlg-b">
+      <table class="pt">
+        <colgroup><col class="p1"><col class="p2"><col class="p3"><col class="p4"><col class="p5"><col class="p6"></colgroup>
+        <thead><tr><th>参数名</th><th>参数编码</th><th>取值</th><th>范围</th><th>必填</th><th>操作</th></tr></thead>
+        <tbody id="pRows"></tbody>
+      </table>
+    </div>
+    <div class="dlg-f">
+      <span class="hint" id="pFoot"></span>
+      <div class="sp"></div>
+      <button id="restoreAll">全部恢复继承</button>
+      <button class="primary" id="dlgOk">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 标注侧栏 -->
+<aside class="spec" id="spec">
+  <h3>设计标注</h3>
+  <div class="sh">A 型号装配 · B 组件库参数。红色序号对应页面位置。</div>
+  <div id="noteList"></div>
+  <div class="sec">
+    <h4>布局</h4>
+    <div class="kv"><span>分栏</span><em>4fr : 6fr，1440 下 447 / 671</em></div>
+    <div class="kv"><span>断点</span><em>≤820 上下堆叠（料仓在上）</em></div>
+    <div class="kv"><span>滚动</span><em>桌面左栏独立滚动，右表常驻</em></div>
+    <div class="kv"><span>B 画板</span><em>组件库 › 研磨器，参数表单栏</em></div>
+  </div>
+  <div class="sec">
+    <h4>保存与校验</h4>
+    <div class="kv"><span>保存</span><em>blur / Enter / 选择即生效</em></div>
+    <div class="kv"><span>编码</span><em>去空格转大写，型号内唯一</em></div>
+    <div class="kv"><span>冲突</span><em>内联红框 + 提示，值回滚</em></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+var TYPES = {
+  coffee:{cn:'豆仓',grp:'tank',cap:'1.2kg',pre:'CF'},
+  powder:{cn:'粉料仓',grp:'tank',cap:'3kg',pre:'PW'},
+  bib:{cn:'BIB 仓',grp:'tank',cap:'10L',pre:'BB'},
+  liquid:{cn:'液体仓',grp:'tank',cap:'8L',pre:'LQ'},
+  water_cold:{cn:'冷水仓',grp:'utility',cap:'8L',pre:'CW'},
+  water_hot:{cn:'热水仓',grp:'utility',cap:'6L',pre:'HW'},
+  water_room:{cn:'常温仓',grp:'utility',cap:'8L',pre:'RW'},
+  ice:{cn:'冰仓',grp:'utility',cap:'5kg',pre:'IC'},
+  cup:{cn:'杯仓',grp:'consumable',cap:'',pre:'CP',spec:'16oz'},
+  lid:{cn:'杯盖仓',grp:'consumable',cap:'',pre:'LD',spec:'90mm'}
+};
+var GROUP_CN = { tank:'料仓', utility:'水 / 冰', consumable:'耗材' };
+var PREFIX = { grinder:'G', brewer:'B', dispenser:'D', stirrer:'S', icemaker:'I' };
+
+var S = {
+  brand:'品牌A',
+  sel:null, capEdit:null, edit:null, pComp:null,
+  slots:[
+    {id:'s1',grp:'tank',type:'coffee',no:1,name:'豆仓 1',code:'CF1',cap:'1.2kg'},
+    {id:'s2',grp:'tank',type:'powder',no:2,name:'粉料仓 2',code:'PW2',cap:'3kg'},
+    {id:'s3',grp:'tank',type:'powder',no:3,name:'粉料仓 3',code:'PW3',cap:'3kg'},
+    {id:'s4',grp:'tank',type:'powder',no:4,name:'粉料仓 4',code:'PW4',cap:'3kg'},
+    {id:'s5',grp:'tank',type:'powder',no:5,name:'粉料仓 5',code:'PW5',cap:'3kg'},
+    {id:'s6',grp:'tank',type:'powder',no:6,name:'粉料仓 6',code:'PW6',cap:'3kg'},
+    {id:'s7',grp:'tank',type:'powder',no:7,name:'粉料仓 7',code:'PW7',cap:'3kg'},
+    {id:'s8',grp:'utility',type:'water_cold',no:0,name:'冷水仓',code:'CW1',cap:'8L'},
+    {id:'s9',grp:'utility',type:'water_hot',no:0,name:'热水仓',code:'HW1',cap:'6L'},
+    {id:'s10',grp:'utility',type:'water_room',no:0,name:'常温仓',code:'RW1',cap:'8L'},
+    {id:'s11',grp:'utility',type:'ice',no:0,name:'冰仓',code:'IC1',cap:'5kg'},
+    {id:'s12',grp:'consumable',type:'cup',no:1,name:'杯仓',code:'CP1',cap:'',spec:'16oz',qty:500},
+    {id:'s13',grp:'consumable',type:'lid',no:2,name:'杯盖仓',code:'LD1',cap:'',spec:'90mm',qty:500}
+  ],
+  comps:[
+    {id:'c7',name:'研磨器',cno:'CMP-101',drive:'grinder',params:[
+      {id:'p13',name:'研磨粗细',code:'grind_size',type:'enum',enum:['细','中','粗'],def:'中',val:'粗',own:true,req:true,desc:'粉粒大小，决定萃取流速'},
+      {id:'p14',name:'研磨时间',code:'grind_time',type:'number',unit:'s',min:1,max:20,step:1,def:8,val:8,own:false,req:false,desc:'单次研磨时长，与出粉量正相关'},
+      {id:'p15',name:'电机转速',code:'motor_rpm',type:'number',unit:'r/min',min:1200,max:3000,step:100,def:2000,val:2000,own:false,req:true,desc:'刀盘转速，越高越细、发热越大'},
+      {id:'p16',name:'残粉清理',code:'purge_time',type:'number',unit:'s',min:0,max:10,step:1,def:3,val:3,own:false,req:false,desc:'停机后吹扫残粉的时长'}
+    ]},
+    {id:'c2',name:'冲泡器',cno:'CMP-102',drive:'brewer',params:[
+      {id:'p4',name:'冲泡时间',code:'brew_time',type:'number',unit:'s',min:5,max:60,step:1,def:25,val:25,own:false,req:true},
+      {id:'p5',name:'水温',code:'water_temp',type:'number',unit:'℃',min:80,max:100,step:1,def:92,val:92,own:false,req:true},
+      {id:'p6',name:'压力',code:'pressure',type:'number',unit:'bar',min:0,max:15,step:0.5,def:9,val:9,own:false,req:false}
+    ]},
+    {id:'c1',name:'出料器',cno:'CMP-103',drive:'dispenser',params:[
+      {id:'p1',name:'出料速度',code:'out_speed',type:'number',unit:'g/s',min:10,max:200,step:5,def:60,val:60,own:false,req:false},
+      {id:'p2',name:'出料量',code:'out_qty',type:'number',unit:'g',min:1,max:100,step:1,def:15,val:15,own:false,req:true},
+      {id:'p3',name:'出料时间',code:'out_time',type:'number',unit:'s',min:1,max:30,step:1,def:3,val:3,own:false,req:false}
+    ]},
+    {id:'c3',name:'搅拌器',cno:'CMP-104',drive:'stirrer',params:[
+      {id:'p7',name:'搅拌速度',code:'stir_speed',type:'enum',enum:['低','中','高'],def:'中',val:'中',own:false,req:true},
+      {id:'p8',name:'搅拌时间',code:'stir_time',type:'number',unit:'s',min:1,max:30,step:1,def:5,val:5,own:false,req:true}
+    ]},
+    {id:'c4',name:'制冰器',cno:'CMP-105',drive:'icemaker',params:[
+      {id:'p9',name:'出冰量',code:'ice_qty',type:'number',unit:'g',min:20,max:200,step:5,def:60,val:60,own:false,req:true}
+    ]}
+  ],
+  mounts:[
+    {id:'mt1',comp:'c7',slot:'s1',serve:[]},
+    {id:'mt2',comp:'c2',slot:'',serve:['s1']},
+    {id:'mt3',comp:'c1',slot:'s2',serve:[]},
+    {id:'mt4',comp:'c1',slot:'s3',serve:[]},
+    {id:'mt5',comp:'c1',slot:'s4',serve:[]},
+    {id:'mt6',comp:'c1',slot:'s5',serve:[]},
+    {id:'mt7',comp:'c1',slot:'s6',serve:[]},
+    {id:'mt8',comp:'c3',slot:'',serve:['s2','s3']},
+    {id:'mt9',comp:'c3',slot:'',serve:['s4','s5']},
+    {id:'mt10',comp:'c3',slot:'',serve:['s6','s7']},
+    {id:'mt11',comp:'c4',slot:'',serve:['s11']}
+  ]
+};
+
+/* ================= 工具 ================= */
+function $(s,r){ return (r||document).querySelector(s); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function comp(id){ return S.comps.filter(function(c){return c.id===id;})[0]; }
+function slotById(id){ return S.slots.filter(function(s){return s.id===id;})[0]; }
+function mountsOf(cid){ return S.mounts.filter(function(m){return m.comp===cid;}); }
+function autoName(type,no){ var t=TYPES[type]; return t.grp==='tank' ? t.cn+' '+no : t.cn; }
+function autoCode(type,no){ var t=TYPES[type]; return t.pre + (t.grp==='tank' ? no : 1); }
+function isAutoName(s){ var re=/^(豆仓|粉料仓|BIB 仓|液体仓|冷水仓|热水仓|常温仓|冰仓|杯仓|杯盖仓)( \d+)?$/; return re.test((s.name||'').trim()); }
+function isAutoCode(s){ var t=TYPES[s.type]||{}, c=(s.code||'').trim(); return !!t.pre && c.indexOf(t.pre)===0 && /^\d+$/.test(c.slice(t.pre.length)); }
+function nextCode(type,exceptId,start){
+  var t=TYPES[type], n=start||1;
+  if(exceptId){
+    var self=slotById(exceptId);
+    if(self && self.grp==='tank') n=parseInt(slotNo(self),10)||1;
+  }
+  var codes=S.slots.filter(function(s){return s.id!==exceptId;}).map(function(s){return s.code;});
+  while(codes.indexOf(t.pre+n)>-1) n++;
+  return t.pre+n;
+}
+function instOf(inst){
+  var p=PREFIX[comp(inst.comp).drive]||'X', n=0;
+  for(var i=0;i<S.mounts.length;i++){
+    var m=S.mounts[i];
+    if(m.comp===inst.comp){ n++; if(m.id===inst.id) return p+n; }
+  }
+  return p+n;
+}
+function slotTag(inst){
+  if(inst.slot){ var s=slotById(inst.slot); return s? (slotNo(s)? '#'+slotNo(s)+' ':'')+s.name : '未指定'; }
+  if(inst.serve && inst.serve.length){
+    var first=inst.serve.map(function(id){ var s=slotById(id); return s? (slotNo(s)? '#'+slotNo(s)+' ':'')+s.name : ''; })[0]||'';
+    return '服务 '+first + (inst.serve.length>1? ' +'+(inst.serve.length-1) : '');
+  }
+  return '未指定';
+}
+function fullTag(inst){
+  if(inst.slot) return slotTag(inst);
+  if(inst.serve && inst.serve.length){
+    return '服务 ' + inst.serve.map(function(id){ var s=slotById(id); return s? (slotNo(s)? '#'+slotNo(s)+' ':'')+s.name : ''; }).join(' / ');
+  }
+  return '未指定仓位';
+}
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('on'); },1800); }
+
+/* ================= 渲染：左栏 ================= */
+function renderSlots(){
+  var box=$('#slotBox'), html='';
+  ['tank','utility','consumable'].forEach(function(g){
+    var list=S.slots.filter(function(s){return s.grp===g;});
+    html+='<div class="grp">'+GROUP_CN[g]+' <span class="num">'+list.length+'</span><div class="sp"></div>'+
+      '<button class="add" data-add="'+g+'">+ 新增</button></div>';
+    if(!list.length) html+='<div class="empty" style="padding:14px 4px;text-align:left">暂无</div>';
+    list.forEach(function(s){ html+=slotCard(s,g); });
+  });
+  box.innerHTML=html;
+  $('#slotCount').textContent=S.slots.length;
+}
+
+function slotNo(s){
+  if(s.grp==='utility') return null;
+  var list=S.slots.filter(function(x){return x.grp===s.grp;});
+  var i=list.indexOf(s);
+  return i<0? null : i+1;
+}
+
+/* 排序后统一整理：序号 = 位置，自动名 / 自动码跟随；手填的名称与编码保留 */
+function settle(){
+  ['tank','consumable'].forEach(function(g){
+    S.slots.filter(function(s){return s.grp===g;}).forEach(function(s,i){
+      s.no=i+1;
+      if(isAutoName(s)) s.name=autoName(s.type,s.no);
+    });
+  });
+  var auto=S.slots.filter(isAutoCode);
+  if(!auto.length) return;
+  auto.forEach(function(s){ s.code=''; });
+  S.slots.forEach(function(s){
+    if(s.code) return;
+    var t=TYPES[s.type]; if(!t||!t.pre) return;
+    var n=(s.grp==='tank')? (s.no||1) : 1,
+        codes=S.slots.filter(function(x){return x!==s && x.code;}).map(function(x){return x.code;});
+    while(codes.indexOf(t.pre+n)>-1 && n<999) n++;
+    s.code=t.pre+n;
+  });
+}
+
+function reorderSlots(id,targetId,after){
+  var s=slotById(id), t=slotById(targetId);
+  if(!s||!t||s===t||s.grp!==t.grp) return false;
+  var out=[];
+  ['tank','utility','consumable'].forEach(function(g){
+    var list=S.slots.filter(function(x){return x.grp===g;});
+    if(g===s.grp){
+      list.splice(list.indexOf(s),1);
+      list.splice(list.indexOf(t)+(after?1:0),0,s);
+    }
+    out=out.concat(list);
+  });
+  S.slots=out; settle(); renderSlots(); renderRows();
+  return true;
+}
+
+function flashSlot(id){
+  var el=document.querySelector('[data-slot="'+id+'"]');
+  if(!el) return;
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  setTimeout(function(){ el.classList.remove('flash'); },800);
+}
+
+function moveSlot(id,dir){
+  var s=slotById(id); if(!s) return;
+  var list=S.slots.filter(function(x){return x.grp===s.grp;});
+  var i=list.indexOf(s), j=i+dir;
+  if(j<0||j>=list.length) return;
+  reorderSlots(id,list[j].id,dir>0);
+  flashSlot(id);
+  toast('已交换 #'+(i+1)+' 与 #'+(j+1)+' 的位置');
+}
+
+function slotCard(s,g){
+  var t=TYPES[s.type]||{}, opts='';
+  var types=Object.keys(TYPES).filter(function(k){return TYPES[k].grp===g;});
+  types.forEach(function(k){ opts+='<option value="'+k+'" '+(k===s.type?'selected':'')+'>'+TYPES[k].cn+'</option>'; });
+
+  var insts=S.mounts.filter(function(m){ return m.slot===s.id; });
+  var served=S.mounts.filter(function(m){ return (m.serve||[]).indexOf(s.id)>-1; });
+  var chips='';
+  if(insts.length) chips=insts.map(function(m){ return '<span class="chip ok" title="已装实例">'+instOf(m)+'</span>'; }).join(' ');
+  else if(served.length) chips='<span class="chip srv" title="被组件服务">'+served.map(function(m){ return comp(m.comp).name; }).join(' / ')+'</span>';
+  else chips='<span class="chip un">未关联</span>';
+
+  var headRight='';
+  if(g==='tank'){
+    if(S.capEdit===s.id){
+      headRight='<span class="capwrap"><span>容量</span>'+
+        '<input id="capIn" value="'+esc(s.cap||'')+'" placeholder="'+esc(t.cap||'')+'" data-cap="'+s.id+'">'+
+        '<button class="ok" data-capok="'+s.id+'">确定</button><button class="no2" data-capno="1">取消</button></span>';
+    } else {
+      headRight='<span class="capwrap"><span>容量</span><span class="cv'+(s.cap?'':' ph')+'">'+esc(s.cap||'未填')+'</span>'+
+        '<button class="ib" data-cap="'+s.id+'" title="编辑容量" style="width:20px;height:20px;border:0;background:transparent;color:#a9b6c9;padding:0">'+PEN+'</button></span>';
+    }
+  }
+
+  var second='';
+  if(g==='consumable'){
+    second='<div class="sc-f2">'+
+      '<label><span>规格</span><input value="'+esc(s.spec||'')+'" placeholder="'+esc(t.spec||'')+'" data-f="spec" data-id="'+s.id+'"></label>'+
+      '<label><span>数量（个）</span><input type="number" min="0" step="1" value="'+(s.qty||0)+'" data-f="qty" data-id="'+s.id+'"></label>'+
+    '</div>';
+  }
+
+  var groupList=S.slots.filter(function(x){return x.grp===g;});
+  var pos=groupList.indexOf(s);
+
+  return '<article class="slot'+(S.sel===s.id?' sel':'')+'" data-slot="'+s.id+'" data-grp="'+g+'">'+
+    '<div class="sc-h">'+
+      '<span class="grip" draggable="true" title="拖动排序">⠿</span>'+
+      (slotNo(s)? '<span class="no">#'+slotNo(s)+'</span>' : '')+chips+'<div class="sp"></div>'+headRight+
+      '<span class="ctl">'+
+        '<button class="ib" data-up="'+s.id+'" title="上移" '+(pos<=0?'disabled':'')+'>↑</button>'+
+        '<button class="ib" data-down="'+s.id+'" title="下移" '+(pos>=groupList.length-1?'disabled':'')+'>↓</button>'+
+        '<button class="ib del" data-del="'+s.id+'" title="删除">×</button>'+
+      '</span>'+
+    '</div>'+
+    '<div class="sc-f">'+
+      '<label class="f-t"><span>类型</span><select data-f="type" data-id="'+s.id+'">'+opts+'</select></label>'+
+      '<label class="f-n"><span>名称</span><input value="'+esc(s.name||'')+'" placeholder="'+esc(autoName(s.type,slotNo(s)||1))+'" data-f="name" data-id="'+s.id+'"></label>'+
+      '<label class="f-c"><span>编码</span><input class="mono" value="'+esc(s.code||'')+'" placeholder="'+esc(nextCode(s.type,s.id))+'" data-f="code" data-id="'+s.id+'"></label>'+
+    '</div>'+second+
+    '<div class="sc-err" data-err="'+s.id+'"></div>'+
+  '</article>';
+}
+
+/* ================= 渲染：右栏 ================= */
+function renderRows(){
+  var tb=$('#rows');
+  if(!S.mounts.length){ tb.innerHTML=''; $('#rowsEmpty').style.display='block'; $('#rowCount').textContent=0; return; }
+  $('#rowsEmpty').style.display='none';
+  tb.innerHTML=S.mounts.map(function(m,i){
+    var c=comp(m.comp), tag=slotTag(m), n=c.params.length;
+    return '<tr data-i="'+i+'" draggable="true">'+
+      '<td><span class="grip" title="拖动排序">⠿</span></td>'+
+      '<td><div class="nm-l"><b>'+esc(c.name)+'</b><span class="cnoc">'+esc(c.cno)+'</span></div></td>'+
+      '<td><span class="chip '+(m.slot?'ok':'srv')+'" title="'+esc(fullTag(m))+'">'+esc(tag)+'</span></td>'+
+      '<td><input class="code" value="'+esc(c.drive)+'" data-drive="'+m.id+'" title="驱动编码"></td>'+
+      '<td><button class="pill" data-p="'+c.id+'">'+n+' 项</button></td>'+
+      '<td><div class="oc"><button data-up2="'+m.id+'" '+(i===0?'disabled':'')+'>↑</button>'+
+        '<button data-down2="'+m.id+'" '+(i===S.mounts.length-1?'disabled':'')+'>↓</button></div></td>'+
+      '<td><button class="x" data-rm="'+m.id+'" title="移除">×</button></td>'+
+    '</tr>';
+  }).join('');
+  $('#rowCount').textContent=S.mounts.length;
+  $('#mtCount').textContent=S.mounts.length;
+}
+
+var PEN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.3 2.3 13.7 4.7 5.6 12.8 2.3 13.7 3.2 10.4z"/></svg>';
+
+/* ================= 左栏交互 ================= */
+$('#slotBox').addEventListener('click', function(e){
+  var b=e.target.closest('button');
+  if(b){
+    if(b.dataset.add){ addSlot(b.dataset.add); return; }
+    if(b.dataset.del){ delSlot(b.dataset.del); return; }
+    if(b.dataset.up){ moveSlot(b.dataset.up,-1); return; }
+    if(b.dataset.down){ moveSlot(b.dataset.down,1); return; }
+    if(b.dataset.cap){ S.capEdit=b.dataset.cap; renderSlots(); var i=$('#capIn'); if(i){i.focus();i.select();} return; }
+    if(b.dataset.capok){ saveCap(b.dataset.capok); return; }
+    if(b.dataset.capno){ S.capEdit=null; renderSlots(); return; }
+    return;
+  }
+  var card=e.target.closest('.slot');
+  if(card && !e.target.closest('input,select')){
+    S.sel = (S.sel===card.dataset.slot)? null : card.dataset.slot;
+    renderSlots();
+  }
+});
+
+$('#slotBox').addEventListener('change', function(e){
+  var el=e.target; if(!el.dataset.f) return;
+  var s=slotById(el.dataset.id); if(!s) return;
+  var v=el.value;
+  if(el.dataset.f==='type') setType(s,v);
+  else if(el.dataset.f==='name') setName(s,v);
+  else if(el.dataset.f==='code') setCode(s,v);
+  else if(el.dataset.f==='spec'){ s.spec=v.trim(); toast('已保存规格「'+s.spec+'」'); }
+  else if(el.dataset.f==='qty'){ s.qty=Math.max(0,+v||0); toast('已保存数量 '+s.qty+' 个'); }
+});
+
+$('#slotBox').addEventListener('keydown', function(e){
+  if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); }
+  if(e.key==='Escape' && S.capEdit){ S.capEdit=null; renderSlots(); }
+  if(e.key==='Escape' && e.target.tagName==='INPUT'){ renderSlots(); }
+});
+
+function saveCap(id){
+  var s=slotById(id), i=$('#capIn'); if(!s) return;
+  s.cap=(i.value||'').trim(); S.capEdit=null; renderSlots();
+  toast(s.cap? '已保存容量「'+s.cap+'」' : '已清空容量');
+}
+
+function setName(s,v){
+  var name=(v||'').trim();
+  if(!name){ s.name=autoName(s.type,slotNo(s)||1); renderSlots(); toast('名称不能为空，已回落到「'+s.name+'」'); return; }
+  if(name===s.name) return;
+  s.name=name; toast('已保存名称「'+name+'」');
+}
+
+function setCode(s,v){
+  var raw=(v||'').replace(/\s+/g,'').toUpperCase();
+  var errEl=$('[data-err="'+s.id+'"]');
+  function fail(msg, code){
+    s.code=code;
+    renderSlots();
+    var el=$('[data-err="'+s.id+'"]');
+    el.innerHTML='<span>⚠</span><span>'+esc(msg)+'</span>';
+    el.classList.add('on');
+    var inp=$('input[data-f="code"][data-id="'+s.id+'"]');
+    if(inp){ inp.classList.add('bad'); inp.focus(); }
+    toast(msg);
+  }
+  if(!raw){ s.code=''; renderSlots(); toast('编码已清空，将自动使用「'+nextCode(s.type,s.id)+'」'); return; }
+  var dup=S.slots.filter(function(x){ return x.id!==s.id && (x.code||'').toUpperCase()===raw; })[0];
+  if(dup){ fail('编码「'+raw+'」已被「#'+(dup.no||'—')+' '+dup.name+'」占用', s.code); return; }
+  if(raw===s.code) return;
+  s.code=raw; renderSlots(); toast('已保存编码「'+raw+'」');
+}
+
+function setType(s,newType){
+  var old=s.type, ot=TYPES[old], nt=TYPES[newType];
+  if(!nt || old===newType) return;
+  var autoNm=isAutoName(s), autoCd=isAutoCode(s);
+  var keepCap = s.cap && s.cap!==ot.cap && s.cap!=='';
+  s.type=newType;
+  if(autoNm) s.name=autoName(newType,slotNo(s)||1);
+  if(autoCd || !s.code) s.code=nextCode(newType,s.id);
+  if(!keepCap) s.cap=nt.cap||'';
+  renderSlots();
+  var bad=S.mounts.filter(function(m){ return m.slot===s.id; });
+  if(bad.length){
+    toast('已改为「'+nt.cn+'」；该仓仍装有 '+bad.map(function(m){return instOf(m);}).join(' ')+'，与新类型不匹配');
+  } else {
+    toast('已改为「'+nt.cn+'」'+(autoNm? '，名称与编码已跟随更新':''));
+  }
+}
+
+function delSlot(id){
+  var s=slotById(id);
+  var used=S.mounts.filter(function(m){ return m.slot===id || (m.serve||[]).indexOf(id)>-1; });
+  if(used.length){ toast('「'+s.name+'」已被 '+used.map(function(m){return comp(m.comp).name;}).join('、')+' 使用，先解除关联再删除'); return; }
+  S.slots=S.slots.filter(function(x){return x.id!==id;});
+  if(S.sel===id) S.sel=null;
+  settle(); renderSlots(); renderRows(); toast('已删除「'+s.name+'」');
+}
+
+function addSlot(grp){
+  var type;
+  if(grp==='tank'){
+    type='powder';
+  } else {
+    type=Object.keys(TYPES).filter(function(k){ return TYPES[k].grp===grp && !S.slots.some(function(s){return s.type===k;}); })[0];
+    if(!type){ toast('该型号已具备全部'+GROUP_CN[grp]+'，无需重复添加'); return; }
+  }
+  var no = grp==='tank' ? (S.slots.filter(function(s){return s.grp==='tank';}).length+1) : (grp==='consumable'? S.slots.filter(function(s){return s.grp==='consumable';}).length+1 : 0);
+  var id='s'+(Date.now()%100000);
+  S.slots.push({ id:id, grp:grp, type:type, no:no, name:autoName(type,no), code:nextCode(type,null,no||1), cap:TYPES[type].cap, spec:TYPES[type].spec||'', qty:grp==='consumable'?500:0 });
+  settle(); renderSlots(); renderRows();
+  var el=$('[data-slot="'+id+'"]');
+  if(el){ el.scrollIntoView({block:'nearest'}); var inp=el.querySelector('input[data-f="name"]'); if(inp){ inp.focus(); inp.select(); } }
+  toast('已新增「'+autoName(type,no)+'」');
+}
+
+/* 左栏拖拽排序（仅同组内） */
+var dragSlot=null;
+function clearSlotDrag(){
+  dragSlot=null;
+  Array.prototype.forEach.call(document.querySelectorAll('#slotBox .slot'), function(el){
+    el.classList.remove('dragging','over-top','over-bot','nodrop');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#slotBox .grp'), function(el){ el.classList.remove('hot'); });
+}
+$('#slotBox').addEventListener('dragstart', function(e){
+  var g=e.target.closest('.grip'); if(!g) return;
+  var card=g.closest('.slot'); if(!card) return;
+  dragSlot=card.dataset.slot;
+  card.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+  try{ e.dataTransfer.setData('text/plain',dragSlot); }catch(err){}
+  try{ e.dataTransfer.setDragImage(card,26,18); }catch(err){}
+});
+$('#slotBox').addEventListener('dragend', clearSlotDrag);
+$('#slotBox').addEventListener('dragover', function(e){
+  if(!dragSlot) return;
+  var card=e.target.closest('.slot');
+  Array.prototype.forEach.call(document.querySelectorAll('#slotBox .slot'), function(el){
+    el.classList.remove('over-top','over-bot','nodrop');
+  });
+  if(!card) return;
+  var src=slotById(dragSlot);
+  var ok = src && card.dataset.grp===src.grp && card.dataset.slot!==dragSlot;
+  if(!ok){ card.classList.add('nodrop'); return; }
+  e.preventDefault();
+  var r=card.getBoundingClientRect();
+  card.classList.add(e.clientY>r.top+r.height/2 ? 'over-bot':'over-top');
+});
+$('#slotBox').addEventListener('drop', function(e){
+  if(!dragSlot) return;
+  var card=e.target.closest('.slot'); if(!card) return;
+  var id=dragSlot;
+  if(!card.classList.contains('over-top') && !card.classList.contains('over-bot')){ clearSlotDrag(); return; }
+  e.preventDefault();
+  var r=card.getBoundingClientRect();
+  var after=e.clientY>r.top+r.height/2;
+  var ok=reorderSlots(id,card.dataset.slot,after);
+  clearSlotDrag();
+  if(ok){ flashSlot(id); toast('已移动到第 '+slotNo(slotById(id))+' 位'); }
+  else { toast('仓位只能在同组内调整顺序'); }
+});
+
+/* ================= 右栏交互 ================= */
+$('#rows').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.p){ openParams(b.dataset.p); return; }
+  if(b.dataset.up2){ moveMount(b.dataset.up2,-1); return; }
+  if(b.dataset.down2){ moveMount(b.dataset.down2,1); return; }
+  if(b.dataset.rm){
+    var m=S.mounts.filter(function(x){return x.id===b.dataset.rm;})[0];
+    S.mounts=S.mounts.filter(function(x){ return x!==m; });
+    renderRows(); renderSlots(); toast('已移除「'+comp(m.comp).name+'」');
+  }
+});
+$('#rows').addEventListener('change', function(e){
+  var el=e.target.closest('input[data-drive]'); if(!el) return;
+  var m=S.mounts.filter(function(x){return x.id===el.dataset.drive;})[0];
+  var v=(el.value||'').trim().toLowerCase();
+  if(!v){ toast('驱动编码不能为空'); renderRows(); return; }
+  var dup=S.mounts.filter(function(x){ return x!==m && comp(x.comp).drive===v; })[0];
+  if(dup){ toast('驱动编码「'+v+'」已被「'+comp(dup.comp).name+'」占用'); renderRows(); return; }
+  comp(m.comp).drive=v; renderRows(); toast('已保存驱动编码「'+v+'」');
+});
+
+function moveMount(id,dir){
+  var i=S.mounts.findIndex(function(m){return m.id===id;});
+  var j=i+dir; if(j<0||j>=S.mounts.length) return;
+  var a=S.mounts[i]; S.mounts[i]=S.mounts[j]; S.mounts[j]=a;
+  renderRows(); toast('排序已更新');
+}
+
+/* 右栏拖拽排序 */
+var dragRow=null;
+$('#rows').addEventListener('dragstart', function(e){
+  var tr=e.target.closest('tr'); if(!tr) return;
+  dragRow=+tr.dataset.i; tr.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(dragRow));
+});
+$('#rows').addEventListener('dragend', function(){
+  dragRow=null;
+  Array.prototype.forEach.call(document.querySelectorAll('#rows tr'), function(el){ el.classList.remove('dragging','over-top','over-bot'); });
+});
+$('#rows').addEventListener('dragover', function(e){
+  if(dragRow===null) return;
+  var tr=e.target.closest('tr'); if(!tr) return;
+  e.preventDefault();
+  var r=tr.getBoundingClientRect(), after=e.clientY>r.top+r.height/2;
+  Array.prototype.forEach.call(document.querySelectorAll('#rows tr'), function(el){ el.classList.remove('over-top','over-bot'); });
+  tr.classList.add(after?'over-bot':'over-top');
+});
+$('#rows').addEventListener('drop', function(e){
+  var tr=e.target.closest('tr'); if(!tr || dragRow===null) return;
+  e.preventDefault();
+  var r=tr.getBoundingClientRect(), after=e.clientY>r.top+r.height/2;
+  var target=+tr.dataset.i + (after?1:0);
+  var moved=S.mounts.splice(dragRow,1)[0];
+  if(target>dragRow) target--;
+  S.mounts.splice(target,0,moved);
+  dragRow=null; renderRows(); toast('已调整「'+comp(moved.comp).name+'」的顺序');
+});
+
+/* ================= 参数弹窗 ================= */
+function openParams(cid){
+  S.pComp=cid; S.edit=null;
+  var c=comp(cid);
+  $('#dlgTitle').textContent='装配参数 · '+c.name;
+  renderParams();
+  $('#mask').classList.add('on');
+}
+function closeParams(){ $('#mask').classList.remove('on'); S.edit=null; S.pComp=null; }
+
+function fmtRange(p){
+  if(p.type==='number') return (p.min!=null? p.min : '—')+' ~ '+(p.max!=null? p.max : '—')+(p.unit? ' '+p.unit : '');
+  if(p.type==='enum') return p.enum.join(' / ');
+  return '—';
+}
+function fmtVal(p){ return (p.val==='' || p.val==null)? '—' : String(p.val); }
+
+function renderParams(){
+  var c=comp(S.pComp); if(!c) return;
+  var tb=$('#pRows');
+  tb.innerHTML=c.params.map(function(p){
+    var editing = S.edit && S.edit.pid===p.id;
+    var valCell;
+    if(editing){
+      var ctl;
+      if(p.type==='enum'){
+        ctl='<select id="pv">'+p.enum.map(function(o){ return '<option '+(String(p.val)===o?'selected':'')+'>'+o+'</option>'; }).join('')+'</select>';
+      } else if(p.type==='number'){
+        ctl='<input id="pv" type="number" value="'+esc(p.val)+'" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'">';
+      } else {
+        ctl='<input id="pv" value="'+esc(p.val)+'">';
+      }
+      valCell='<div class="editc">'+ctl+
+        '<button class="ok" data-save="'+p.id+'">✓</button><button class="no" data-cancel="1">✕</button></div>';
+    } else {
+      valCell='<span class="pv">'+esc(fmtVal(p))+(p.unit? ' <span style="color:#93a2b8;font-size:11px">'+esc(p.unit)+'</span>':'')+
+        (p.own? ' <span class="ov">覆盖</span>':'')+
+        ' <button class="pen" data-edit="'+p.id+'" title="修改取值">'+PEN+'</button></span>';
+    }
+    return '<tr class="'+(editing?'editing':'')+'">'+
+      '<td class="pn">'+esc(p.name)+(p.req? '<span class="req"></span>':'')+'</td>'+
+      '<td><div class="code" title="'+esc(p.code)+'">'+esc(p.code)+'</div></td>'+
+      '<td>'+valCell+'</td>'+
+      '<td style="color:#93a2b8;font-size:11.5px">'+esc(fmtRange(p))+'</td>'+
+      '<td style="color:#93a2b8">'+(p.req?'是':'否')+'</td>'+
+      '<td>'+(p.own? '<button class="rst" data-rst="'+p.id+'">恢复继承</button>' : '<span class="nil">—</span>')+'</td>'+
+    '</tr>';
+  }).join('');
+  var own=c.params.filter(function(p){return p.own;}).length;
+  $('#pFoot').textContent='共 '+c.params.length+' 项 · '+own+' 项已按「'+S.brand+'」覆盖';
+  $('#restoreAll').style.display = own? 'inline-block':'none';
+}
+
+$('#pRows').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  var c=comp(S.pComp);
+  if(b.dataset.edit){ S.edit={ pid:b.dataset.edit }; renderParams();
+    var el=$('#pv'); if(el){ el.focus(); if(el.select) el.select(); } return; }
+  if(b.dataset.cancel){ S.edit=null; renderParams(); return; }
+  if(b.dataset.save){ saveParam(b.dataset.save); return; }
+  if(b.dataset.rst){
+    var p=c.params.filter(function(x){return x.id===b.dataset.rst;})[0];
+    p.own=false; p.val=p.def; renderParams(); toast('已恢复继承模板：'+p.name+' = '+p.def);
+  }
+});
+$('#pRows').addEventListener('keydown', function(e){
+  if(!S.edit) return;
+  if(e.key==='Enter'){ e.preventDefault(); saveParam(S.edit.pid); }
+  if(e.key==='Escape'){ e.preventDefault(); S.edit=null; renderParams(); }
+});
+
+function saveParam(pid){
+  var c=comp(S.pComp), p=c.params.filter(function(x){return x.id===pid;})[0], el=$('#pv');
+  if(!p||!el) return;
+  var v=el.value;
+  if(p.type==='number'){
+    var n=Number(v);
+    if(v===''||isNaN(n)){ toast('请填写数字'); el.focus(); return; }
+    if(p.min!=null && n<p.min){ toast('取值不能小于 '+p.min); el.focus(); return; }
+    if(p.max!=null && n>p.max){ toast('取值不能大于 '+p.max); el.focus(); return; }
+    p.val=n;
+  } else if(p.type==='enum'){
+    p.val=v;
+  } else {
+    if(!String(v).trim()){ toast('取值不能为空'); return; }
+    p.val=String(v).trim();
+  }
+  p.own=true; S.edit=null; renderParams();
+  toast('已保存「'+S.brand+'」取值：'+p.name+' = '+p.val);
+}
+
+$('#dlgX').addEventListener('click', closeParams);
+$('#dlgOk').addEventListener('click', closeParams);
+$('#mask').addEventListener('click', function(e){ if(e.target.id==='mask') closeParams(); });
+$('#restoreAll').addEventListener('click', function(){
+  var c=comp(S.pComp); if(!c) return;
+  c.params.forEach(function(p){ p.own=false; p.val=p.def; });
+  renderParams(); toast('已全部恢复继承模板');
+});
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && $('#mask').classList.contains('on')) closeParams(); });
+
+/* ================= 组件库 · 参数定义顺序 ================= */
+var DEF_CID='c7';
+function defComp(){ return comp(DEF_CID); }
+
+function renderDefs(){
+  var c=defComp(), tb=$('#defRows'); if(!c||!tb) return;
+  tb.innerHTML=c.params.map(function(p,i){
+    var tc={number:'数值',enum:'枚举',text:'文本'}[p.type]||p.type;
+    var dv = (p.type==='number') ? (p.def+(p.unit? ' '+p.unit:'')) : String(p.def);
+    return '<tr data-d="'+p.id+'" data-i="'+i+'" draggable="true">'+
+      '<td><span class="grip" title="拖动排序">⠿</span></td>'+
+      '<td class="idx">'+(i+1<10?'0':'')+(i+1)+'</td>'+
+      '<td><span class="nm">'+esc(p.name)+'</span></td>'+
+      '<td><span class="pcode" title="'+esc(p.code)+'">'+esc(p.code)+'</span></td>'+
+      '<td><span class="tc '+p.type+'">'+tc+'</span></td>'+
+      '<td class="dv">'+esc(dv)+'</td>'+
+      '<td class="rg">'+esc(fmtRange(p))+'</td>'+
+      '<td class="ds" title="'+esc(p.desc||'')+'">'+esc(p.desc||'—')+'</td>'+
+      '<td class="rq">'+(p.req?'必填':'—')+'</td>'+
+      '<td><div class="oc"><button data-du="'+p.id+'" title="上移" '+(i===0?'disabled':'')+'>↑</button>'+
+        '<button data-dd="'+p.id+'" title="下移" '+(i===c.params.length-1?'disabled':'')+'>↓</button></div></td>'+
+      '<td><button class="x" data-drm="'+p.id+'" title="删除">×</button></td>'+
+    '</tr>';
+  }).join('');
+  $('#defCount').textContent=c.params.length;
+  var tag=$('#defTag'); if(tag) tag.textContent='参数 '+c.params.length+' 项';
+}
+
+function moveDef(pid,dir){
+  var c=defComp(), i=c.params.findIndex(function(x){return x.id===pid;}), j=i+dir;
+  if(i<0||j<0||j>=c.params.length) return;
+  var a=c.params[i]; c.params[i]=c.params[j]; c.params[j]=a;
+  renderDefs();
+  if($('#mask').classList.contains('on') && S.pComp===DEF_CID) renderParams();
+  toast('「'+a.name+'」已'+(dir<0?'上移':'下移')+'至第 '+(j+1)+' 位，装配弹窗同步');
+}
+
+$('#defRows').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.du){ moveDef(b.dataset.du,-1); return; }
+  if(b.dataset.dd){ moveDef(b.dataset.dd,1); return; }
+  if(b.dataset.drm){
+    var p=defComp().params.filter(function(x){return x.id===b.dataset.drm;})[0];
+    toast('「'+p.name+'」被 1 个型号引用，删除前需先迁移实例取值');
+  }
+});
+
+var dragDef=null;
+function clearDefDrag(){
+  dragDef=null;
+  Array.prototype.forEach.call(document.querySelectorAll('#defRows tr'), function(el){
+    el.classList.remove('dragging','over-top','over-bot');
+  });
+}
+$('#defRows').addEventListener('dragstart', function(e){
+  var tr=e.target.closest('tr'); if(!tr) return;
+  dragDef=tr.dataset.i;
+  tr.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+  try{ e.dataTransfer.setData('text/plain',String(dragDef)); }catch(err){}
+});
+$('#defRows').addEventListener('dragend', clearDefDrag);
+$('#defRows').addEventListener('dragover', function(e){
+  if(dragDef===null) return;
+  var tr=e.target.closest('tr'); if(!tr) return;
+  e.preventDefault();
+  var r=tr.getBoundingClientRect(), after=e.clientY>r.top+r.height/2;
+  Array.prototype.forEach.call(document.querySelectorAll('#defRows tr'), function(el){ el.classList.remove('over-top','over-bot'); });
+  tr.classList.add(after?'over-bot':'over-top');
+});
+$('#defRows').addEventListener('drop', function(e){
+  if(dragDef===null) return;
+  var tr=e.target.closest('tr'); if(!tr) return;
+  e.preventDefault();
+  var r=tr.getBoundingClientRect(), after=e.clientY>r.top+r.height/2;
+  var from=+dragDef, to=+tr.dataset.i + (after?1:0);
+  var c=defComp(), moved=c.params.splice(from,1)[0];
+  if(to>from) to--;
+  c.params.splice(to,0,moved);
+  dragDef=null; renderDefs();
+  if($('#mask').classList.contains('on') && S.pComp===DEF_CID) renderParams();
+  toast('「'+moved.name+'」已移动到第 '+(to+1)+' 位，装配弹窗同步');
+});
+
+/* ================= 设计标注 ================= */
+var NOTES=[
+  {n:1,t:'4 : 6 分栏',s:'.absplit',d:'料仓表单需要稳定宽度，组件表需要横向空间。1440 下 447 / 671；桌面左栏独立滚动，右侧表格常驻。'},
+  {n:2,t:'仓位卡片 = 表单 + 排序',s:'[data-slot="s1"]',d:'三个字段常驻可见、失焦即保存；行首手柄拖拽、↑↓ 微调，与右侧组件表同一套交互。序号即位置，排序后自动重排。'},
+  {n:3,t:'编码内联校验',s:'[data-slot="s2"] input[data-f="code"]',d:'自动去空格、转大写；型号内唯一（含水冰、耗材）。冲突时红框 + 内联提示，值回滚。'},
+  {n:4,t:'容量就地编辑',s:'[data-slot="s3"] .capwrap',d:'头部保持紧凑：平时显示数值，点铅笔变输入框 + 确定/取消，Esc 取消。'},
+  {n:5,t:'组件排序（双通道）',s:'#tbl thead th:nth-child(6)',d:'行首拖拽手柄用于跨多行移动，↑↓ 用于微调一档；两者写同一份挂载顺序，首末行自动置灰。'},
+  {n:6,t:'参数与继承',s:'#tbl tbody tr .pill',d:'参数按品牌保存；弹窗内铅笔改值，已有覆盖的行可「恢复继承模板」。'},
+  {n:7,t:'分组与新增',s:'.grp .add',d:'料仓 / 水冰 / 耗材各自分组，数量实时统计；新增遵循同组类型与自动编码规则。'},
+  {n:8,t:'型号上下文',s:'.hd h1',d:'恢复型号标题，保留品牌、状态与料仓/组件摘要，让用户始终知道在改哪台机器。'},
+  {n:9,t:'参数顺序',s:'#defRows tr:nth-child(2) .grip',d:'组件库的参数定义同样用「手柄拖拽 + ↑↓」，序列表头可见；改完立即同步到型号装配的参数弹窗与配方界面。'},
+  {n:10,t:'序号随位置重排',s:'#defRows tr:first-child .idx',d:'序号由位置推导，不做手工编号；拖到第 2 位就显示 02，避免序号与顺序脱节。'},
+  {n:11,t:'只改顺序，不改身份',s:'.tip',d:'参数编码不变，实例取值、品牌覆盖与通讯地址映射都不受影响；新增参数默认排末位。'}
+];
+
+var anoOn=false;
+$('#anoBtn').addEventListener('click', function(){
+  anoOn=!anoOn;
+  document.body.classList.toggle('ano',anoOn);
+  this.classList.toggle('on',anoOn);
+  this.textContent=anoOn? '隐藏设计标注':'显示设计标注';
+  if(anoOn){ buildSpec(); setTimeout(placePins,430); } else { clearPins(); }
+});
+window.addEventListener('resize', function(){ if(anoOn) placePins(); });
+
+function buildSpec(){
+  var box=$('#noteList');
+  box.innerHTML=NOTES.map(function(x){
+    return '<div class="note" data-n="'+x.n+'"><span class="n">'+x.n+'</span><div><b>'+x.t+'</b><p>'+x.d+'</p></div></div>';
+  }).join('');
+  box.querySelectorAll('.note').forEach(function(el){
+    el.addEventListener('mouseenter', function(){
+      var pin=document.querySelector('.pin[data-n="'+el.dataset.n+'"]');
+      if(pin) pin.style.transform='translate(-50%,-50%) scale(1.35)';
+    });
+    el.addEventListener('mouseleave', function(){
+      var pin=document.querySelector('.pin[data-n="'+el.dataset.n+'"]');
+      if(pin) pin.style.transform='translate(-50%,-50%)';
+    });
+  });
+}
+function clearPins(){ Array.prototype.forEach.call(document.querySelectorAll('.pin'), function(p){ p.remove(); }); }
+function placePins(){
+  clearPins();
+  var stage=$('#stage'), sr=stage.getBoundingClientRect();
+  NOTES.forEach(function(x){
+    var el=document.querySelector(x.s); if(!el) return;
+    var r=el.getBoundingClientRect();
+    var pin=document.createElement('span');
+    pin.className='pin'; pin.dataset.n=x.n; pin.textContent=x.n;
+    pin.style.left=(r.left-sr.left-9+stage.scrollLeft)+'px';
+    pin.style.top=(r.top-sr.top-9+stage.scrollTop)+'px';
+    stage.appendChild(pin);
+  });
+}
+
+/* 视图切换 */
+$('#seg').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  this.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  document.body.dataset.view=b.dataset.v;
+  if(anoOn) setTimeout(placePins,430);
+});
+
+/* ================= 启动 ================= */
+settle();
+renderSlots();
+renderRows();
+renderDefs();
+</script>
+</body>
+</html>
