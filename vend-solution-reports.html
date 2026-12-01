@@ -95,6 +95,12 @@
   body.bc-inline .nav-item.bc-open .nav-caret{transform:rotate(90deg)}
   .content.bc-mode{padding:0;max-width:none}
   .bc-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:var(--surface)}
+  /* 支付管理：无二级菜单，内容整页嵌入 */
+  body.no-sub .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  body.no-sub .subnav{display:none}
+  body.no-sub .sub-expand{display:none}
+  .content.pay-mode{padding:0;max-width:none}
+  .pay-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
 
   /* 一级菜单 */
   .nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--border);padding:14px 10px}
@@ -878,6 +884,7 @@
   <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
 <symbol id="i-param" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="14.5" cy="17" r="2.2"/></symbol>
+<symbol id="i-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 14.5h4"/></symbol>
 </svg>
 <div class="app">
   <!-- 一级菜单 -->
@@ -898,6 +905,7 @@
       <button class="nav-child" data-bcsub="components"><span class="nc-dot"></span><span>组件库</span></button>
     </div>
     <button class="nav-item" data-mod="machine" data-tip="机器"><svg class="ic"><use href="#i-machine"/></svg><span class="nav-label">机器</span></button>
+    <button class="nav-item" data-mod="payment" data-tip="支付管理"><svg class="ic"><use href="#i-pay"/></svg><span class="nav-label">支付管理</span></button>
     <button class="nav-item" data-mod="analytics" data-tip="报表与分析"><svg class="ic"><use href="#i-analytics"/></svg><span class="nav-label">报表与分析</span></button>
     <div class="nav-sec">平台</div>
     <button class="nav-item" data-mod="settings" data-tip="系统设置"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">系统设置</span></button>
@@ -1058,6 +1066,9 @@ const SECTIONS={
     subs:[{id:'prepack',name:'预包装商品'},{id:'freshmadeui',name:'现制商品'}]},
   machine:{name:'机器',sub:'设备资产 · 机器模板',foot:'设备资产<br />模板配置',
     subs:[{id:'list',name:'机器列表'},{id:'template',name:'机器模板'}]},
+  /* 支付管理：无二级菜单，页内 Tab 切换；内容由 payment/index.html 整页嵌入 */
+  payment:{name:'支付管理',sub:'支付渠道 · POS 设备',foot:'',flat:true,
+    subs:[{id:'config',name:'支付配置'},{id:'pos',name:'POS 设备管理'}]},
   settings:{name:'系统设置',sub:'',foot:'',
     subs:[{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'}]},
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
@@ -4580,6 +4591,8 @@ function renderNav(){
   document.body.classList.toggle('bc-inline',bc);
   const bcNav=document.querySelector('.nav-item[data-mod="brandcomp"]');
   if(bcNav) bcNav.classList.toggle('bc-open',bc);
+  /* 支付管理：不收二级菜单栏 */
+  document.body.classList.toggle('no-sub',state.sec==='payment');
   if(state.role==='root') document.querySelectorAll('.sub-item .pri').forEach(e=>e.textContent='ROOT');
 }
 
@@ -4611,16 +4624,36 @@ function bcGoto(id){
 }
 window.addEventListener('message',e=>{
   const d=e.data||{};
+  if(d.type==='pay:tab'&&state.sec==='payment'){
+    const tab=d.tab==='pos'?'pos':'config';
+    if(state.mod===tab) return;
+    /* 不重绘：避免 iframe 重载打断收款配置里的输入 */
+    state.mod=tab; paySync(tab);
+    return;
+  }
   if(d.type!=='clib:page'||state.sec!=='brandcomp'||!BC_PAGES[d.page]) return;
   if(state.mod===d.page) return;
   state.mod=d.page; BC_LAST=d.page;
   bcSync();
 });
 
+/* 支付管理：同目录 payment/index.html 整页嵌入，页内 Tab 与面包屑双向同步 */
+function payPage(){
+  const tab=state.mod==='pos'?'pos':'config';
+  return '<iframe id="payFrame" class="pay-frame" src="payment/index.html?embed=1&tab='+tab+'" title="支付管理" loading="eager"></iframe>';
+}
+function paySync(tab){
+  const sub=SECTIONS.payment.subs.find(s=>s.id===tab)||SECTIONS.payment.subs[0];
+  document.getElementById('crumbs').innerHTML='支付管理 / <b>'+esc(sub.name)+'</b>';
+  document.title='VendSolution · '+esc(sub.name);
+  location.hash='#/payment/'+tab;
+}
+
 function contentHTML(){
   if(state.tagOpen) return tagsPage();
   if(SET.open) return settingsPage();
   if(state.sec==='brandcomp') return bcPage();
+  if(state.sec==='payment') return payPage();
   if(state.sec==='settings') return (state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage();
   if(state.role==='root') return pageHTML();
   if(state.sec==='analytics') return pageHTML();
@@ -4637,6 +4670,7 @@ function render(){
     document.title='VendSolution · 标签管理';
     document.getElementById('roleSel').value=state.role;
     renderNav();
+    document.getElementById('content').classList.remove('pay-mode');
     document.getElementById('content').innerHTML=contentHTML();
     window.scrollTo(0,0);
     return;
@@ -4647,6 +4681,7 @@ function render(){
     document.title='VendSolution · 标签设置';
     document.getElementById('roleSel').value=state.role;
     renderNav();
+    document.getElementById('content').classList.remove('pay-mode');
     document.getElementById('content').innerHTML=contentHTML();
     window.scrollTo(0,0);
     return;
@@ -4671,6 +4706,7 @@ function render(){
   document.getElementById('roleSel').value=state.role;
   renderNav();
   document.getElementById('content').classList.toggle('bc-mode',state.sec==='brandcomp');
+  document.getElementById('content').classList.toggle('pay-mode',state.sec==='payment');
   document.getElementById('content').innerHTML=contentHTML();
   if(state.role==='admin' && state.sec==='analytics' && state.mod==='custom') updateBuilder();
   location.hash=state.role==='root'?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
@@ -4771,6 +4807,8 @@ document.addEventListener('click',e=>{
     }
     /* 已在品牌组件内：不再整页重绘，避免 iframe 重载丢失页面内编辑 */
     if(id==='brandcomp'&&state.sec==='brandcomp') return;
+    /* 已在支付管理内：保持页内 Tab 与表单状态 */
+    if(id==='payment'&&state.sec==='payment') return;
     if(SECTIONS[id]) setSection(id);
     else toast('「'+nav.textContent.trim()+'」模块不在本次 Demo 范围');
     return;
