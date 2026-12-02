@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>设备信息 · 01 设备状态 · 优化预览</title>
+<style>
+  :root{
+    --ink:#13213B; --body:#314158; --sub:#62748E; --faint:#7A8AA3;
+    --line:#DDE5F0; --line-2:#E7EDF6; --brand:#3158D4; --brand-bg:rgba(49,88,212,.10);
+    --green:#15803D; --green-bg:#F0FDF4; --green-2:#007A55; --green-bg-2:#E7F5EE;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#E8EBF0;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{width:1000px;margin:0 auto;padding:36px 0 56px}
+  .page-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+  .page-hd h1{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .page-hd span{font-size:12px;color:var(--sub)}
+  .board{margin-bottom:28px}
+  .board-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 2px}
+  .board-hd b{font-size:13px;font-weight:700}
+  .board-hd em{font-style:normal;font-size:12px;color:var(--sub)}
+  .tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:var(--brand-bg);color:var(--brand);font-size:11px;font-weight:700}
+  .tag.grey{background:#E4E8EF;color:#5A6A80}
+  .canvas{background:#F1F1F1;border-radius:14px;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .sec-hd{display:flex;align-items:center;gap:12px}
+  .idx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:10px;background:var(--brand-bg);color:var(--brand);font-size:10px;font-weight:500;line-height:15px}
+  .sec-hd h2{margin:0;font-size:15px;font-weight:700;line-height:24px}
+  .sec-meta{margin-left:auto;font-size:12px;color:var(--sub)}
+
+  .old-grid{display:flex;flex-wrap:wrap;gap:20px 28px;margin-top:24px}
+  .old-item,.old-time{display:flex;flex-direction:column;gap:8px}
+  .old-l{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--sub)}
+  .badge{align-self:flex-start;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:500;line-height:16px;white-space:nowrap}
+  .badge.g{color:var(--green);background:var(--green-bg)}
+  .badge.g2{color:var(--green-2);background:var(--green-bg-2)}
+  .badge.n{color:var(--sub);background:#F1F5F9}
+  .old-times{display:flex;flex-wrap:wrap;gap:24px 32px;margin-top:20px;padding-top:20px;border-top:1px solid #D9E1EC}
+  .old-time strong{color:#0F172B;font-size:14px;font-weight:500;line-height:20px}
+
+  .a-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+  .a-tile{display:flex;flex-direction:column;gap:7px;border:1px solid #E3EAF5;border-radius:10px;background:#F8FAFD;padding:12px 13px 13px}
+  .a-l{font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--sub)}
+  .a-v{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:18px;color:#0F172B}
+  .a-v.muted{color:#64748B;font-weight:500}
+  .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#16A34A}
+  .dot.unk{background:#fff;border:1.5px solid #9AA8BC}
+  .a-facts{display:flex;margin-top:18px;padding-top:14px;border-top:1px solid #E8EEF7}
+  .a-fact{flex:1;padding-left:20px;border-left:1px solid #EDF2F9}
+  .a-fact:first-child{padding-left:0;border-left:0}
+  .a-fact span{display:block;margin-bottom:4px;font-size:11.5px;color:var(--faint)}
+  .a-fact b{font-size:13px;font-weight:600;color:#0F172B;font-variant-numeric:tabular-nums}
+
+  .b-wrap{display:flex;align-items:stretch;margin-top:18px}
+  .b-hero{display:flex;flex-direction:column;justify-content:center;gap:7px;width:272px;padding-right:24px}
+  .b-hero .big{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:700;line-height:1;color:#0F172B}
+  .b-hero .big .dot{width:9px;height:9px}
+  .b-hero .small{font-size:12px;color:var(--sub);padding-left:18px}
+  .b-sep{width:1px;background:#E8EEF7}
+  .b-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:15px 24px;padding-left:24px;align-content:center}
+  .b-item{display:flex;flex-direction:column;gap:6px}
+  .b-facts{display:flex;margin-top:18px;padding-top:14px;border-top:1px solid #E8EEF7}
+  .b-facts .a-fact{max-width:50%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-hd">
+    <h1>设备信息 · 01 设备状态</h1>
+    <span>静态预览 · 无交互 · 仅调整 01 区块</span>
+  </div>
+
+  <section class="board">
+    <div class="board-hd"><b>现状</b><em>五项状态等权平铺，状态值只有颜色差异</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2></div>
+        <div class="old-grid">
+          <div class="old-item"><span class="old-l">生命周期</span><span class="badge g">运营中</span></div>
+          <div class="old-item"><span class="old-l">机器在线</span><span class="badge g">在线</span></div>
+          <div class="old-item"><span class="old-l">销售状态</span><span class="badge g">在售</span></div>
+          <div class="old-item"><span class="old-l">门锁状态</span><span class="badge n">未知</span></div>
+          <div class="old-item"><span class="old-l">无严重告警</span><span class="badge g2">无严重告警</span></div>
+        </div>
+        <div class="old-times">
+          <div class="old-time"><span class="old-l">激活时间</span><strong>2026-10-08 16:53:07</strong></div>
+          <div class="old-time"><span class="old-l">最后在线</span><strong>2026-11-17 09:38:37</strong></div>
+          <div class="old-time"><span class="old-l">当前版本</span><strong>1.0.48</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="board-hd"><b>方案 A · 状态条</b><span class="tag">推荐</span><em>五项等宽成组，补状态点；时间收进底部事实条</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">4 项正常 · 1 项待确认</span></div>
+        <div class="a-tiles">
+          <div class="a-tile"><span class="a-l">生命周期</span><span class="a-v"><i class="dot"></i>运营中</span></div>
+          <div class="a-tile"><span class="a-l">机器在线</span><span class="a-v"><i class="dot"></i>在线</span></div>
+          <div class="a-tile"><span class="a-l">销售状态</span><span class="a-v"><i class="dot"></i>在售</span></div>
+          <div class="a-tile"><span class="a-l">门锁状态</span><span class="a-v muted"><i class="dot unk"></i>未知</span></div>
+          <div class="a-tile"><span class="a-l">告警</span><span class="a-v"><i class="dot"></i>无严重告警</span></div>
+        </div>
+        <div class="a-facts">
+          <div class="a-fact"><span>激活时间</span><b>2026-10-08 16:53:07</b></div>
+          <div class="a-fact"><span>最后在线</span><b>2026-11-17 09:38:37</b></div>
+          <div class="a-fact"><span>当前版本</span><b>v1.0.48</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="board-hd"><b>方案 B · 在线优先</b><em>把「在线」放大成主状态，其余四项退为两列明细</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2></div>
+        <div class="b-wrap">
+          <div class="b-hero">
+            <div class="big"><i class="dot"></i>在线</div>
+            <div class="small">最后在线 2026-11-17 09:38:37</div>
+          </div>
+          <div class="b-sep"></div>
+          <div class="b-grid">
+            <div class="b-item"><span class="a-l">生命周期</span><span class="a-v"><i class="dot"></i>运营中</span></div>
+            <div class="b-item"><span class="a-l">销售状态</span><span class="a-v"><i class="dot"></i>在售</span></div>
+            <div class="b-item"><span class="a-l">门锁状态</span><span class="a-v muted"><i class="dot unk"></i>未知</span></div>
+            <div class="b-item"><span class="a-l">告警</span><span class="a-v"><i class="dot"></i>无严重告警</span></div>
+          </div>
+        </div>
+        <div class="b-facts">
+          <div class="a-fact"><span>激活时间</span><b>2026-10-08 16:53:07</b></div>
+          <div class="a-fact"><span>当前版本</span><b>v1.0.48</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
