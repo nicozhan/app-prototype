@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>设备信息 · 03 支付能力 · 重做预览</title>
+<style>
+  :root{
+    --ink:#13213B; --body:#314158; --sub:#62748E; --faint:#7A8AA3;
+    --line:#DDE5F0; --brand:#3158D4; --brand-bg:rgba(49,88,212,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#E8EBF0;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{width:1000px;margin:0 auto;padding:36px 0 56px}
+  .page-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+  .page-hd h1{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .page-hd span{font-size:12px;color:var(--sub)}
+  .board{margin-bottom:28px}
+  .board-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 2px}
+  .board-hd b{font-size:13px;font-weight:700}
+  .board-hd em{font-style:normal;font-size:12px;color:var(--sub)}
+  .tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:var(--brand-bg);color:var(--brand);font-size:11px;font-weight:700}
+  .canvas{background:#F1F1F1;border-radius:14px;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .sec-hd{display:flex;align-items:center;gap:12px}
+  .idx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:10px;background:var(--brand-bg);color:var(--brand);font-size:10px;font-weight:500;line-height:15px}
+  .sec-hd h2{margin:0;font-size:15px;font-weight:700;line-height:24px}
+  .sec-meta{margin-left:auto;font-size:12px;color:var(--sub)}
+  .sub{display:flex;align-items:center;gap:8px;margin:22px 0 12px;font-size:13px;font-weight:700;color:#020618}
+  .sub span{font-weight:400;font-size:12px;color:var(--sub)}
+
+  .a-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .opt{display:flex;align-items:center;gap:9px;height:54px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:500;color:var(--body)}
+  .opt.on{border-color:var(--brand);background:#F4F7FF;color:#1B2C4F;box-shadow:0 0 0 1px rgba(49,88,212,.12) inset}
+  .box{position:relative;flex:0 0 auto;width:16px;height:16px;border:1.5px solid #B9C5D6;border-radius:4px;background:#fff}
+  .opt.on .box{border-color:var(--brand);background:var(--brand)}
+  .opt.on .box::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+  .opt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .b-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .b-row{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:500;color:var(--body)}
+  .b-row.on{border-color:var(--brand);background:#F4F7FF;color:#1B2C4F}
+  .b-row.on .box{border-color:var(--brand);background:var(--brand)}
+  .b-row.on .box::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+
+  .note{margin:14px 0 0;font-size:12px;line-height:18px;color:var(--sub)}
+  .chg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chg i{font-style:normal;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;background:#fff;border:1px solid var(--line);font-size:11.5px;color:var(--body)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-hd">
+    <h1>设备信息 · 03 支付能力</h1>
+    <span>静态预览 · 无交互 · 示例选中 2 项</span>
+  </div>
+
+  <section class="board">
+    <div class="board-hd"><b>方案 A · 一行勾选卡</b><span class="tag">推荐</span><em>五项等宽，一屏看完，选中浅蓝底 + 蓝边 + 勾</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">03</span><h2>支付能力</h2><span class="sec-meta">可多选</span></div>
+        <div class="sub">支持方式</div>
+        <div class="a-grid">
+          <div class="opt on"><span class="box"></span><span class="nm">随行付</span></div>
+          <div class="opt on"><span class="box"></span><span class="nm">微信支付分</span></div>
+          <div class="opt"><span class="box"></span><span class="nm">支付宝单次代扣</span></div>
+          <div class="opt"><span class="box"></span><span class="nm">FIUU 线上</span></div>
+          <div class="opt"><span class="box"></span><span class="nm">ABA PayWay</span></div>
+        </div>
+              </div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="board-hd"><b>方案 B · 两列勾选列表</b><em>名称完整不截断，两列铺开</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">03</span><h2>支付能力</h2><span class="sec-meta">可多选</span></div>
+        <div class="sub">支持方式</div>
+        <div class="b-grid">
+          <div class="b-row on"><span class="box"></span><span class="nm">随行付</span></div>
+          <div class="b-row"><span class="box"></span><span class="nm">支付宝单次代扣</span></div>
+          <div class="b-row on"><span class="box"></span><span class="nm">微信支付分</span></div>
+          <div class="b-row"><span class="box"></span><span class="nm">FIUU 线上</span></div>
+          <div class="b-row"><span class="box"></span><span class="nm">ABA PayWay</span></div>
+        </div>
+        <p class="note">列表式每行更宽，长名称不需要省略。</p>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
