@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>双门设备 · 01 设备状态 · 整机 + 货柜（设计稿 v2）</title>
+<style>
+  :root{
+    --ink:#13213B; --body:#314158; --sub:#62748E; --faint:#7A8AA3;
+    --line:#DDE5F0; --line-2:#E7EDF6; --brand:#3158D4; --brand-bg:rgba(49,88,212,.10);
+    --green:#15803D; --green-bg:#F0FDF4; --n-bg:#F1F5F9;
+    --warn:#B45309; --warn-bg:#FFF7ED; --warn-line:#FBD7AE;
+    --bad:#B42318; --bad-bg:#FEF3F2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#E8EBF0;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{width:1000px;margin:0 auto;padding:36px 0 64px}
+  .page-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
+  .page-hd h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .page-hd span{font-size:12px;color:var(--sub)}
+
+  .lead{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:24px;font-size:13px;line-height:22px;color:var(--body)}
+  .lead b{color:var(--ink)}
+  .lead .row2{margin-top:8px}
+  .lv{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .lv span{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--line-2);background:#F7F9FD;color:var(--body)}
+  .lv span.machine{background:#EEF3FF;border-color:#D8E2FB;color:#2E4FB8}
+  .lv span.cab{background:#F7F9FD;color:#42536B}
+  .lv i{font-style:normal;color:var(--faint);font-size:12px}
+
+  .board{margin-bottom:30px}
+  .board-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 2px}
+  .board-hd b{font-size:13px;font-weight:700}
+  .board-hd em{font-style:normal;font-size:12px;color:var(--sub)}
+  .tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:var(--brand-bg);color:var(--brand);font-size:11px;font-weight:700}
+  .tag.grey{background:#E4E8EF;color:#5A6A80}
+
+  .canvas{background:#F1F1F1;border-radius:14px;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .card + .card{margin-top:14px}
+  .sec-hd{display:flex;align-items:center;gap:12px}
+  .idx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:10px;background:var(--brand-bg);color:var(--brand);font-size:10px;font-weight:500;line-height:15px}
+  .sec-hd h2{margin:0;font-size:15px;font-weight:700;line-height:24px}
+  .sec-meta{margin-left:auto;font-size:12px;color:var(--sub)}
+
+  .v{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0F172B;line-height:18px;white-space:nowrap}
+  .v.muted{color:#64748B;font-weight:500}
+  .v.warn{color:var(--warn)}
+  .v.bad{color:var(--bad)}
+  .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#16A34A}
+  .dot.unk{background:#fff;border:1.5px solid #9AA8BC}
+  .dot.warn{background:#F59E0B}
+  .dot.bad{background:#E11D48}
+
+  /* ---------- 主方案：整机条 + 货柜表 ---------- */
+  .tbl{margin-top:16px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+  .tbl-hd,.tbl-row{display:grid;grid-template-columns:104px 1fr 1fr;align-items:stretch}
+  .tbl-hd{background:#F7F9FD;border-bottom:1px solid var(--line-2)}
+  .tbl-hd>span{padding:9px 14px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--sub);display:flex;align-items:center}
+  .tbl-hd .cab{display:flex;align-items:center;gap:6px;color:#0F172B;letter-spacing:0}
+  .tbl-hd .cab b{font-size:12.5px;font-weight:700}
+  .tbl-hd .cab em{font-style:normal;font-size:11px;font-weight:500;color:var(--faint);padding:1px 5px;border-radius:4px;background:#EAEFF7}
+  .tbl-hd>span + span{border-left:1px solid var(--line-2)}
+
+  .tbl-row{border-top:1px solid var(--line-2)}
+  .tbl-row>span{padding:12px 14px;min-height:46px;display:flex;align-items:center}
+  .tbl-row>span + span{border-left:1px solid var(--line-2)}
+  .tbl-k{font-size:12.5px;color:var(--sub)}
+
+  /* 整机行：表格上方的整机条，与柜位表拼成一块 */
+  .mband{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;
+    border:1px solid var(--line-2);border-bottom:1px solid #D8E1EE;border-radius:12px 12px 0 0;background:#FBFCFE}
+  .mband-k{font-size:12.5px;color:var(--sub);min-width:56px}
+  .tbl.attached{margin-top:0;border-top:0;border-radius:0 0 12px 12px}
+  .m-sub{font-size:12.5px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+  .m-sub + .m-sub{padding-left:12px;border-left:1px solid #E7EDF6}
+  .m-time{margin-left:auto;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .split{border-top:1px solid #D8E1EE}
+
+  .tbl-hint{margin-top:10px;font-size:12px;line-height:18px;color:var(--faint)}
+
+  .facts{display:flex;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2)}
+  .fact{flex:1;padding-left:20px;border-left:1px solid #EDF2F9}
+  .fact:first-child{padding-left:0;border-left:0}
+  .fact span{display:block;margin-bottom:4px;font-size:11.5px;color:var(--faint)}
+  .fact b{font-size:13px;font-weight:600;color:#0F172B;font-variant-numeric:tabular-nums}
+
+  .notice{display:flex;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--warn-line);border-radius:10px;background:var(--warn-bg);font-size:12.5px;line-height:19px;color:#8A4B0A}
+  .notice b{font-weight:700}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--green-bg);color:var(--green)}
+  .badge.grey{background:#E6EBF3;color:#5A6A80}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+
+  /* 变体：在线放标题右侧 */
+  .hd-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:7px;background:#EFFBF3;border:1px solid #D6EFE0;color:var(--green);font-size:12px;font-weight:600}
+
+  /* 窄屏 */
+  .phone-wrap{display:flex;gap:24px;align-items:flex-start;margin-top:6px}
+  .phone{flex:0 0 390px;background:#fff;border-radius:20px;padding:14px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(23,43,77,.06)}
+  .phone .card{padding:16px;border-radius:14px}
+  .phone .tbl-hd,.phone .tbl-row{grid-template-columns:74px 1fr 1fr}
+  .phone .tbl-hd>span,.phone .tbl-row>span{padding:9px 10px}
+  .phone .tbl-hd .cab{flex-direction:column;align-items:flex-start;gap:2px}
+  .phone .tbl-hd .cab b{font-size:12px}
+  .phone .tbl-hd .cab em{padding:0;background:none;font-size:10.5px}
+  .phone .v{font-size:12.5px}
+  .phone .tbl-k{font-size:12px}
+  .phone .tbl-row>span{min-height:42px}
+  .phone .mband{margin-top:12px;padding:10px;gap:8px}
+  .phone .mband-k{font-size:12px;min-width:0}
+  .phone .m-sub{font-size:12px}
+  .phone .m-sub + .m-sub{padding-left:8px}
+  .phone .m-time{display:none}
+  .side{flex:1;font-size:12.5px;line-height:21px;color:var(--body)}
+  .side h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .side ul{margin:0;padding-left:18px}
+  .side li{margin-bottom:6px}
+  .side li b{color:var(--ink)}
+
+  .cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
+  .cmp th,.cmp td{padding:9px 12px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+  .cmp th{font-size:11.5px;font-weight:700;color:var(--sub);background:#F7F9FD}
+  .cmp td{color:var(--body);line-height:19px}
+  .cmp td b{color:var(--ink)}
+  .foot{margin-top:30px;font-size:12px;color:var(--faint);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-hd">
+    <h1>双门设备 · 01 设备状态（v2）</h1>
+    <span>设计稿 v2 · 整机一行 + 货柜分列 · 未改应用代码</span>
+  </div>
+
+  <div class="lead">
+    <b>这一版改了什么：</b>在线状态只有一个，收成表格上方的一条整机条；从表格开始才分「货柜 01（左门）/ 货柜 02（右门）」。
+    层级变成两层，不再让「在线」这种整机信息出现在某一柜下面。
+    <div class="lv">
+      <span class="machine">整机级 · 在线状态</span>
+      <i>→</i>
+      <span class="cab">货柜 01（左门）门 / 锁 / 层数</span>
+      <span class="cab">货柜 02（右门）门 / 锁 / 层数</span>
+    </div>
+    <div class="row2" style="color:var(--faint);font-size:12px">一条横线把两类信息隔开：线上方是整机，线下方是柜位。</div>
+  </div>
+
+  <!-- 主方案 -->
+  <section class="board">
+    <div class="board-hd"><b>方案 · 整机条在上，货柜两列在下</b><em>一条线分开整机与柜位，柜位三项左右对比</em><span class="tag">推荐</span></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+
+        <div class="mband">
+          <span class="mband-k">在线状态</span>
+          <span class="v"><i class="dot"></i>在线</span>
+          <span class="m-sub">在售</span>
+          <span class="m-sub">无严重告警</span>
+          <span class="m-time">已连接 12 小时 41 分</span>
+        </div>
+
+        <div class="tbl attached">
+          <div class="tbl-hd">
+            <span>项目</span>
+            <span class="cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+
+          <div class="tbl-row split">
+            <span class="tbl-k">门状态</span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门锁状态</span>
+            <span><span class="v"><i class="dot"></i>已上锁</span></span>
+            <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">货架层数</span>
+            <span><span class="v">4 层</span></span>
+            <span><span class="v">4 层</span></span>
+          </div>
+        </div>
+
+        <div class="facts">
+          <div class="fact"><span>上次补货</span><b>2026-11-18 09:10</b></div>
+          <div class="fact"><span>激活时间</span><b>2026-10-08 16:53</b></div>
+          <div class="fact"><span>当前版本</span><b>1.0.48</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 变体 -->
+  <section class="board">
+    <div class="board-hd"><b>变体 · 在线状态放标题右侧</b><em>表格只剩柜位信息，整机状态收到卡片头部</em><span class="tag grey">备选</span></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd">
+          <span class="idx">01</span><h2>设备状态</h2>
+          <span class="hd-badge"><i class="dot"></i>在线 · 在售</span>
+        </div>
+        <div class="tbl">
+          <div class="tbl-hd">
+            <span>项目</span>
+            <span class="cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+          <div class="tbl-row" style="border-top:0">
+            <span class="tbl-k">门状态</span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门锁状态</span>
+            <span><span class="v"><i class="dot"></i>已上锁</span></span>
+            <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">货架层数</span>
+            <span><span class="v">4 层</span></span>
+            <span><span class="v">4 层</span></span>
+          </div>
+        </div>
+        <p class="tbl-hint">适合抽屉里空间更紧的场景：表格固定 3 行，整机状态不占行。代价是「无严重告警」这类信息只能进头部或另起告警区。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 异常态 -->
+  <section class="board">
+    <div class="board-hd"><b>异常态</b><em>整机在线，但右柜门没关、锁未知、少一层</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+
+        <div class="mband">
+          <span class="mband-k">在线状态</span>
+          <span class="v"><i class="dot"></i>在线</span>
+          <span class="m-sub">在售</span>
+          <span class="m-sub" style="color:var(--warn);border-left-color:#F5DFC4">1 项待确认</span>
+          <span class="m-time">已连接 12 小时 41 分</span>
+        </div>
+
+        <div class="tbl attached">
+          <div class="tbl-hd">
+            <span>项目</span>
+            <span class="cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+          <div class="tbl-row split">
+            <span class="tbl-k">门状态</span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+            <span><span class="v warn"><i class="dot warn"></i>未关闭 · 12 分钟</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门锁状态</span>
+            <span><span class="v"><i class="dot"></i>已上锁</span></span>
+            <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">货架层数</span>
+            <span><span class="v">4 层</span></span>
+            <span><span class="v warn">3 层 · 少 1 层</span></span>
+          </div>
+        </div>
+
+        <div class="notice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:2px"><path d="M10.3 4 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <span><b>货柜 02（右门）门未关闭 12 分钟，门锁状态未知。</b>远程开锁前请确认现场，或先补货再排查门磁。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 窄屏 -->
+  <section class="board">
+    <div class="board-hd"><b>390 窄屏</b><em>整机条 + 两列柜位在手机上是否还成立</em></div>
+    <div class="canvas">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="card">
+            <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2></div>
+            <div class="mband">
+              <span class="mband-k">在线状态</span>
+              <span class="v"><i class="dot"></i>在线</span>
+              <span class="m-sub">在售</span>
+              <span class="m-sub" style="color:var(--warn);border-left-color:#F5DFC4">1 项待确认</span>
+            </div>
+            <div class="tbl attached">
+              <div class="tbl-hd">
+                <span>项目</span>
+                <span class="cab"><b>货柜 01</b><em>左门</em></span>
+                <span class="cab"><b>货柜 02</b><em>右门</em></span>
+              </div>
+              <div class="tbl-row split">
+                <span class="tbl-k">门状态</span>
+                <span><span class="v"><i class="dot"></i>已关闭</span></span>
+                <span><span class="v warn"><i class="dot warn"></i>未关闭</span></span>
+              </div>
+              <div class="tbl-row">
+                <span class="tbl-k">门锁状态</span>
+                <span><span class="v"><i class="dot"></i>已上锁</span></span>
+                <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+              </div>
+              <div class="tbl-row">
+                <span class="tbl-k">货架层数</span>
+                <span><span class="v">4 层</span></span>
+                <span><span class="v warn">3 层</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="side">
+          <h3>窄屏处理</h3>
+          <ul>
+            <li><b>整机条压成一行：</b>「在线状态 · 在线 · 在售 · 1 项待确认」，超出时只留「在线 + 待确认」，其余进详情。</li>
+            <li><b>连接时长隐藏：</b>「已连接 12 小时 41 分」在窄屏不显示，桌面再补。</li>
+            <li><b>列头两行：</b>「货柜 01」「左门」上下排，字号 11px，两列各留 90px 以上。</li>
+            <li><b>线不省：</b>整机行与柜位行之间的分隔线在窄屏也保留，否则「在线」会看起来像左柜的属性。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 与 v1 的差异 -->
+  <section class="board">
+    <div class="board-hd"><b>与 v1 的差异</b><em>只调整层级，字段与取值不变</em></div>
+    <div class="canvas">
+      <div class="card">
+        <table class="cmp">
+          <thead>
+            <tr><th style="width:150px">位置</th><th style="width:320px">v1</th><th>v2</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>在线 / 在售</b></td>
+              <td>表格下方另起「整机状态」一行，与柜位表分离</td>
+              <td>表格上方的独立整机条，与柜表拼成一块，中间一条线分隔</td>
+            </tr>
+            <tr>
+              <td><b>货柜拆分</b></td>
+              <td>门状态、门锁、层数三行</td>
+              <td>同上，位置下移一行，语义更清楚</td>
+            </tr>
+            <tr>
+              <td><b>时间信息</b></td>
+              <td>行内「上次补货」单行</td>
+              <td>底部事实条：上次补货 / 激活时间 / 当前版本</td>
+            </tr>
+            <tr>
+              <td><b>待确认数量</b></td>
+              <td>无</td>
+              <td>整机条里汇总「1 项待确认」，与告警口径一致</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="tbl-hint">字段取值仍是：门状态 closed / open / unknown，门锁 locked / unlocked / unknown，层数与档案值比对；货柜 01 = 左门、货柜 02 = 右门。</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">设计稿 v2 · 仅 01 设备状态 · 选定后落地 device-double-door.html（单门机不动）</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>双门设备 · 01 设备状态 · 按货柜拆分（设计稿 v1）</title>
+<style>
+  :root{
+    --ink:#13213B; --body:#314158; --sub:#62748E; --faint:#7A8AA3;
+    --line:#DDE5F0; --line-2:#E7EDF6; --brand:#3158D4; --brand-bg:rgba(49,88,212,.10);
+    --green:#15803D; --green-bg:#F0FDF4; --n-bg:#F1F5F9;
+    --warn:#B45309; --warn-bg:#FFF7ED; --warn-line:#FBD7AE;
+    --bad:#B42318; --bad-bg:#FEF3F2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#E8EBF0;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{width:1000px;margin:0 auto;padding:36px 0 64px}
+  .page-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
+  .page-hd h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .page-hd span{font-size:12px;color:var(--sub)}
+
+  .lead{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:26px;font-size:13px;line-height:22px;color:var(--body)}
+  .lead b{color:var(--ink)}
+  .lead .kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .lead .kv span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:#F4F7FC;border:1px solid var(--line-2);font-size:12px;color:var(--sub)}
+  .lead .kv span b{color:var(--ink);font-weight:600;margin-left:4px}
+
+  .board{margin-bottom:30px}
+  .board-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 2px}
+  .board-hd b{font-size:13px;font-weight:700}
+  .board-hd em{font-style:normal;font-size:12px;color:var(--sub)}
+  .tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:var(--brand-bg);color:var(--brand);font-size:11px;font-weight:700}
+  .tag.grey{background:#E4E8EF;color:#5A6A80}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+
+  .canvas{background:#F1F1F1;border-radius:14px;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .card + .card{margin-top:14px}
+  .sec-hd{display:flex;align-items:center;gap:12px}
+  .idx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:10px;background:var(--brand-bg);color:var(--brand);font-size:10px;font-weight:500;line-height:15px}
+  .sec-hd h2{margin:0;font-size:15px;font-weight:700;line-height:24px}
+  .sec-meta{margin-left:auto;font-size:12px;color:var(--sub)}
+
+  /* ---------- 现状 ---------- */
+  .rows{margin-top:16px;border-top:1px solid var(--line-2)}
+  .row{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-bottom:1px solid var(--line-2)}
+  .row-k{font-size:13px;color:var(--sub)}
+  .row-v{font-size:13px;font-weight:600;color:#0F172B}
+  .row-v.ok{color:var(--green)}
+
+  /* ---------- 通用状态值 ---------- */
+  .v{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0F172B;line-height:18px;white-space:nowrap}
+  .v.muted{color:#64748B;font-weight:500}
+  .v.warn{color:var(--warn)}
+  .v.bad{color:var(--bad)}
+  .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#16A34A}
+  .dot.unk{background:#fff;border:1.5px solid #9AA8BC}
+  .dot.warn{background:#F59E0B}
+  .dot.bad{background:#E11D48}
+
+  /* ---------- 方案 A：对比表 ---------- */
+  .tbl{margin-top:16px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+  .tbl-hd,.tbl-row{display:grid;grid-template-columns:104px 1fr 1fr;align-items:center}
+  .tbl-hd{background:#F7F9FD;border-bottom:1px solid var(--line-2)}
+  .tbl-hd>span{padding:9px 14px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--sub)}
+  .tbl-hd .cab{display:flex;align-items:center;gap:6px;color:#0F172B;letter-spacing:0}
+  .tbl-hd .cab b{font-size:12.5px;font-weight:700}
+  .tbl-hd .cab em{font-style:normal;font-size:11px;font-weight:500;color:var(--faint);padding:1px 5px;border-radius:4px;background:#EAEFF7}
+  .tbl-hd>span + span{border-left:1px solid var(--line-2)}
+  .tbl-row{border-top:1px solid var(--line-2)}
+  .tbl-row:first-of-type{border-top:0}
+  .tbl-row>span{padding:12px 14px;min-height:46px;display:flex;align-items:center}
+  .tbl-row>span + span{border-left:1px solid var(--line-2)}
+  .tbl-k{font-size:12.5px;color:var(--sub)}
+  .tbl-hint{margin-top:10px;font-size:12px;line-height:18px;color:var(--faint)}
+
+  .notice{display:flex;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--warn-line);border-radius:10px;background:var(--warn-bg);font-size:12.5px;line-height:19px;color:#8A4B0A}
+  .notice b{font-weight:700}
+
+  /* ---------- 方案 B：双卡 ---------- */
+  .b-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .b-card{border:1px solid var(--line-2);border-radius:12px;background:#FBFCFE;overflow:hidden}
+  .b-card-hd{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line-2);background:#F7F9FD}
+  .b-card-hd b{font-size:13px;font-weight:700;color:#0F172B}
+  .b-card-hd em{font-style:normal;font-size:11px;color:var(--faint);padding:1px 5px;border-radius:4px;background:#EAEFF7}
+  .b-card-hd .badge{margin-left:auto}
+  .b-card .b-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid #EEF3FA}
+  .b-card .b-row:first-of-type{border-top:0}
+  .b-row-k{font-size:12.5px;color:var(--sub)}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--green-bg);color:var(--green)}
+  .badge.grey{background:#E6EBF3;color:#5A6A80}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+
+  /* ---------- 方案 C：分组纵向 ---------- */
+  .c-group{margin-top:14px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+  .c-hd{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#F7F9FD;border-bottom:1px solid var(--line-2)}
+  .c-hd b{font-size:13px;font-weight:700}
+  .c-hd em{font-style:normal;font-size:11px;color:var(--faint)}
+  .c-hd .badge{margin-left:auto}
+  .c-rows{display:grid;grid-template-columns:1fr 1fr 1fr}
+  .c-cell{padding:11px 14px}
+  .c-cell + .c-cell{border-left:1px solid #EEF3FA}
+  .c-cell span{display:block;margin-bottom:4px;font-size:11.5px;color:var(--faint)}
+  .c-cell b{font-size:13px;font-weight:600;color:#0F172B}
+
+  /* ---------- 手机窄屏 ---------- */
+  .phone-wrap{display:flex;gap:24px;align-items:flex-start;margin-top:6px}
+  .phone{flex:0 0 390px;background:#fff;border-radius:20px;padding:14px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(23,43,77,.06)}
+  .phone .card{padding:16px;border-radius:14px}
+  .phone .tbl-hd,.phone .tbl-row{grid-template-columns:78px 1fr 1fr}
+  .phone .tbl-hd>span,.phone .tbl-row>span{padding:9px 10px}
+  .phone .tbl-hd .cab{flex-direction:column;align-items:flex-start;gap:2px}
+  .phone .tbl-hd .cab b{font-size:12px}
+  .phone .tbl-hd .cab em{padding:0;background:none;font-size:10.5px}
+  .phone .v{font-size:12.5px}
+  .phone .tbl-k{font-size:12px}
+  .side{flex:1;font-size:12.5px;line-height:21px;color:var(--body)}
+  .side h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .side ul{margin:0;padding-left:18px}
+  .side li{margin-bottom:6px}
+  .side li b{color:var(--ink)}
+
+  .spec{margin-top:16px;width:100%;border-collapse:collapse;font-size:12.5px}
+  .spec th,.spec td{padding:9px 12px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+  .spec th{font-size:11.5px;font-weight:700;color:var(--sub);background:#F7F9FD}
+  .spec td{color:var(--body);line-height:19px}
+  .spec td b{color:var(--ink)}
+  .spec code{padding:1px 5px;border-radius:4px;background:#F1F5F9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#334155}
+  .foot{margin-top:30px;font-size:12px;color:var(--faint);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-hd">
+    <h1>双门设备 · 01 设备状态</h1>
+    <span>设计稿 v1 · 静态预览 · 未改应用代码</span>
+  </div>
+
+  <div class="lead">
+    <b>问题：</b>机场 3 号柜（VM-1004）是双门柜，左右两柜各自有门、各自有锁、各自有货架层，但 01 设备状态只有一份「门状态 / 货架层数」，看不出是哪一柜异常，门锁状态干脆没有。<br>
+    <b>方案：</b>把这三项拆成「货柜 01（左门）/ 货柜 02（右门）」两个值，同一行左右对比；在线、销售状态、告警这类整机级信息仍保留一行。
+    <div class="kv">
+      <span>货柜 01 <b>= 左门</b></span>
+      <span>货柜 02 <b>= 右门</b></span>
+      <span>字段 <b>门状态 / 门锁状态 / 货架层数</b></span>
+    </div>
+  </div>
+
+  <!-- 现状 -->
+  <section class="board">
+    <div class="board-hd"><b>现状</b><em>门状态、货架层数只有一份，双门柜无法区分左右</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+        <div class="rows">
+          <div class="row"><span class="row-k">在线状态</span><span class="row-v ok">在线</span></div>
+          <div class="row"><span class="row-k">门状态</span><span class="row-v">已关闭</span></div>
+          <div class="row"><span class="row-k">货架层数</span><span class="row-v">4 层</span></div>
+          <div class="row"><span class="row-k">上次补货</span><span class="row-v">2026-11-18 09:10</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 A -->
+  <section class="board">
+    <div class="board-hd"><b>方案 A · 对比表（推荐）</b><em>一项一行，左右柜并排取值，异常一眼看出是哪一柜</em><span class="tag">推荐</span></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+
+        <div class="tbl">
+          <div class="tbl-hd">
+            <span>项目</span>
+            <span class="cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门状态</span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门锁状态</span>
+            <span><span class="v"><i class="dot"></i>已上锁</span></span>
+            <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">货架层数</span>
+            <span><span class="v">4 层</span></span>
+            <span><span class="v">4 层</span></span>
+          </div>
+        </div>
+        <p class="tbl-hint">在线、销售状态、无严重告警属整机级，仍按整机展示，不拆柜。</p>
+
+        <div class="rows" style="margin-top:14px">
+          <div class="row"><span class="row-k">整机状态</span><span class="row-v ok">在线 · 在售 · 无严重告警</span></div>
+          <div class="row"><span class="row-k">上次补货</span><span class="row-v">2026-11-18 09:10</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 B -->
+  <section class="board">
+    <div class="board-hd"><b>方案 B · 双柜卡片并排</b><em>每个柜一张小卡，柜内信息成组，柜与柜之间靠留白分隔</em><span class="tag grey">备选</span></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+        <div class="rows" style="margin-top:12px">
+          <div class="row"><span class="row-k">在线状态</span><span class="row-v ok">在线</span></div>
+          <div class="row"><span class="row-k">销售状态</span><span class="row-v">在售</span></div>
+        </div>
+        <div class="b-grid">
+          <div class="b-card">
+            <div class="b-card-hd"><b>货柜 01</b><em>左门</em><span class="badge"><i class="dot"></i>正常</span></div>
+            <div class="b-row"><span class="b-row-k">门状态</span><span class="v"><i class="dot"></i>已关闭</span></div>
+            <div class="b-row"><span class="b-row-k">门锁状态</span><span class="v"><i class="dot"></i>已上锁</span></div>
+            <div class="b-row"><span class="b-row-k">货架层数</span><span class="v">4 层</span></div>
+          </div>
+          <div class="b-card">
+            <div class="b-card-hd"><b>货柜 02</b><em>右门</em><span class="badge grey">待确认</span></div>
+            <div class="b-row"><span class="b-row-k">门状态</span><span class="v"><i class="dot"></i>已关闭</span></div>
+            <div class="b-row"><span class="b-row-k">门锁状态</span><span class="v muted"><i class="dot unk"></i>未知</span></div>
+            <div class="b-row"><span class="b-row-k">货架层数</span><span class="v">4 层</span></div>
+          </div>
+        </div>
+        <p class="tbl-hint">卡片顶部用「正常 / 待确认 / 异常」汇总这一柜的三项，适合柜数固定为 2 的机型。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 C -->
+  <section class="board">
+    <div class="board-hd"><b>方案 C · 按柜分组纵向</b><em>一柜一段，段内三项横排，纵向滚动，扩展新指标不挤</em><span class="tag grey">备选</span></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+        <div class="c-group">
+          <div class="c-hd"><b>货柜 01</b><em>左门</em><span class="badge"><i class="dot"></i>正常</span></div>
+          <div class="c-rows">
+            <div class="c-cell"><span>门状态</span><b>已关闭</b></div>
+            <div class="c-cell"><span>门锁状态</span><b>已上锁</b></div>
+            <div class="c-cell"><span>货架层数</span><b>4 层</b></div>
+          </div>
+        </div>
+        <div class="c-group">
+          <div class="c-hd"><b>货柜 02</b><em>右门</em><span class="badge grey">待确认</span></div>
+          <div class="c-rows">
+            <div class="c-cell"><span>门状态</span><b>已关闭</b></div>
+            <div class="c-cell"><span>门锁状态</span><b style="color:#64748B">未知</b></div>
+            <div class="c-cell"><span>货架层数</span><b>4 层</b></div>
+          </div>
+        </div>
+        <p class="tbl-hint">柜数从 2 变 3、或每柜再加温度 / 货位时，只追加一段，不用重排表格列。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 异常态 -->
+  <section class="board">
+    <div class="board-hd"><b>异常态</b><em>方案 A 在「门没关 / 锁未知 / 层数不一致」时的表现</em></div>
+    <div class="canvas">
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">VM-1004 · 机场 3 号柜</span></div>
+
+        <div class="tbl">
+          <div class="tbl-hd">
+            <span>项目</span>
+            <span class="cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门状态</span>
+            <span><span class="v"><i class="dot"></i>已关闭</span></span>
+            <span><span class="v warn"><i class="dot warn"></i>未关闭 · 12 分钟</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门锁状态</span>
+            <span><span class="v"><i class="dot"></i>已上锁</span></span>
+            <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">货架层数</span>
+            <span><span class="v">4 层</span></span>
+            <span><span class="v warn">3 层 · 少 1 层</span></span>
+          </div>
+        </div>
+
+        <div class="notice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:2px"><path d="M10.3 4 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <span><b>货柜 02（右门）门未关闭 12 分钟，门锁状态未知。</b>远程开锁前请确认现场，或先补货再排查门磁。</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2><span class="sec-meta">整机离线时的降级</span></div>
+        <div class="tbl">
+          <div class="tbl-hd">
+            <span>项目</span>
+            <span class="cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门状态</span>
+            <span><span class="v muted">—</span></span>
+            <span><span class="v muted">—</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">门锁状态</span>
+            <span><span class="v muted">—</span></span>
+            <span><span class="v muted">—</span></span>
+          </div>
+          <div class="tbl-row">
+            <span class="tbl-k">货架层数</span>
+            <span><span class="v muted">4 层 · 档案值</span></span>
+            <span><span class="v muted">4 层 · 档案值</span></span>
+          </div>
+        </div>
+        <p class="tbl-hint">整机离线时不显示「已关闭」这种假正常，统一显示「—」；货架层数回落到设备档案配置值。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 窄屏确认 -->
+  <section class="board">
+    <div class="board-hd"><b>方案 A · 390 窄屏</b><em>手机 / 抽屉收起时，两列是否还读得下</em></div>
+    <div class="canvas">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="card">
+            <div class="sec-hd"><span class="idx">01</span><h2>设备状态</h2></div>
+            <div class="tbl" style="margin-top:12px">
+              <div class="tbl-hd">
+                <span>项目</span>
+                <span class="cab"><b>货柜 01</b><em>左门</em></span>
+                <span class="cab"><b>货柜 02</b><em>右门</em></span>
+              </div>
+              <div class="tbl-row">
+                <span class="tbl-k">门状态</span>
+                <span><span class="v"><i class="dot"></i>已关闭</span></span>
+                <span><span class="v warn"><i class="dot warn"></i>未关闭</span></span>
+              </div>
+              <div class="tbl-row">
+                <span class="tbl-k">门锁状态</span>
+                <span><span class="v"><i class="dot"></i>已上锁</span></span>
+                <span><span class="v muted"><i class="dot unk"></i>未知</span></span>
+              </div>
+              <div class="tbl-row">
+                <span class="tbl-k">货架层数</span>
+                <span><span class="v">4 层</span></span>
+                <span><span class="v warn">3 层</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="side">
+          <h3>窄屏下的取舍</h3>
+          <ul>
+            <li><b>列头两行：</b>「货柜 01」在上、门位「左门」在下，字号降到 11px，两列仍能各留 90px 以上。</li>
+            <li><b>异常文案要短：</b>「未关闭 · 12 分钟」在窄屏只留「未关闭」，时长放进告警详情。</li>
+            <li><b>数值不换行：</b>「3 层 · 少 1 层」在窄屏降级为「3 层」，差值用橙色传递。</li>
+            <li><b>不做的：</b>不加左右滑动、不加 Tab 切换——三项信息量太小，藏起来反而多一步。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 字段约定 -->
+  <section class="board">
+    <div class="board-hd"><b>字段与文案约定</b><em>后端按柜返回，前端只做展示映射</em></div>
+    <div class="canvas">
+      <div class="card">
+        <table class="spec">
+          <thead>
+            <tr><th style="width:120px">字段</th><th style="width:230px">取值</th><th>展示规则</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>门状态</b></td>
+              <td><code>closed</code> / <code>open</code> / <code>unknown</code></td>
+              <td>已关闭 = 绿点；未关闭 = 橙点 + 持续时长（超过 5 分钟才提示）；未知 = 灰圈</td>
+            </tr>
+            <tr>
+              <td><b>门锁状态</b></td>
+              <td><code>locked</code> / <code>unlocked</code> / <code>unknown</code></td>
+              <td>已上锁 = 绿点；未上锁 = 橙点；未知 = 灰圈（设备未上报锁状态时不要默认成「已上锁」）</td>
+            </tr>
+            <tr>
+              <td><b>货架层数</b></td>
+              <td>整数，如 <code>4</code></td>
+              <td>与设备档案配置值比对，不一致时橙色 + 「少 N 层」；整机离线时标「档案值」</td>
+            </tr>
+            <tr>
+              <td><b>柜位标识</b></td>
+              <td><code>cabinet-01</code> / <code>cabinet-02</code></td>
+              <td>界面统一写「货柜 01 / 货柜 02」，右侧小字标注门位「左门 / 右门」；补货页沿用同一套编号</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">设计稿 v1 · 仅 01 设备状态，不含交互 · 选定后落地到 device-double-door.html（单门机保持现状不动）</p>
+</div>
+</body>
+</html>
