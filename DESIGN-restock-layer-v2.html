@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>App · 补货「补到哪层」· 底部滑动选择</title>
+<style>
+  :root{
+    --primary:#2434C8; --primary-dark:#1D2BA9; --tint:#EDF0FE; --tint2:#F1F3FF;
+    --ink:#0B102F; --t2:#6C7691; --t3:#969BAF;
+    --line:#E8EAF0; --bg2:#F5F6F8;
+    --ok:#008F63; --okbg:#E8F7F1; --warn:#9A5E2A; --warnbg:#FFF4E8;
+    --danger:#D92D20; --dangerbg:#FFF0EF;
+    --doc-ink:#13213B; --doc-sub:#62748E; --doc-faint:#7A8AA3; --doc-line:#DDE5F0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#E8EBF0;color:var(--doc-ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{width:1000px;margin:0 auto;padding:36px 0 64px}
+
+  .page-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;padding:0 2px}
+  .page-hd h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .page-hd span{font-size:12px;color:var(--doc-sub)}
+
+  .verdict{background:#fff;border:1px solid var(--doc-line);border-radius:14px;padding:16px 18px;margin-bottom:26px;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .verdict>b{font-size:13px;font-weight:700;display:block;margin-bottom:8px}
+  .verdict ul{margin:0;padding-left:18px;font-size:13px;line-height:22px;color:#3D4A60}
+  .verdict li{margin-bottom:4px}
+  .verdict li b{font-weight:700;color:var(--doc-ink)}
+  .verdict code{font-family:SFMono-Regular,Menlo,monospace;font-size:12px;background:#F2F5FA;padding:1px 5px;border-radius:4px}
+
+  .board{margin-bottom:30px}
+  .board-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 2px}
+  .board-hd b{font-size:13px;font-weight:700}
+  .board-hd em{font-style:normal;font-size:12px;color:var(--doc-sub)}
+  .board-hd .tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:var(--tint);color:var(--primary);font-size:10.5px;font-weight:700}
+  .board-hd .tag.rec{background:var(--okbg);color:var(--ok)}
+  .idx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:9px;background:rgba(49,88,212,.10);color:#3158D4;font-size:10px;font-weight:700}
+
+  .canvas{background:#F1F1F1;border-radius:14px;padding:20px;display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+  .ph-col{width:390px;flex:0 0 390px}
+  .ph-cap{margin-top:10px;font-size:12px;line-height:18px;color:var(--doc-sub)}
+  .ph-cap b{color:var(--doc-ink);font-weight:700}
+  .ph-cap .num{display:inline-block;margin-right:5px;padding:0 5px;border-radius:4px;background:rgba(49,88,212,.10);color:#3158D4;font-size:10px;font-weight:700;line-height:16px}
+
+  /* ---------- 手机 ---------- */
+  .phone{width:390px;height:780px;position:relative;display:flex;flex-direction:column;background:#fff;border-radius:30px;overflow:hidden;box-shadow:0 12px 34px rgba(11,16,47,.13),0 0 0 1px rgba(11,16,47,.05)}
+  .sbar{flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:space-between;padding:5px 22px 0;font-size:12px;font-weight:700;color:var(--ink)}
+  .sicons{display:flex;align-items:center;gap:5px}
+  .sig{width:16px;height:10px;display:flex;align-items:flex-end;gap:1.5px}
+  .sig i{display:block;width:3px;border-radius:1px;background:currentColor}
+  .sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px}
+  .bat{position:relative;width:21px;height:10px;padding:1.5px;border:1.4px solid currentColor;border-radius:3px}
+  .bat::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+  .bat i{display:block;width:78%;height:100%;border-radius:1px;background:currentColor}
+
+  .nav{flex:0 0 52px;height:52px;display:flex;align-items:center;padding:0 8px;background:#fff;border-bottom:1px solid #F1F3F7}
+  .nav h1{flex:1;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .nav .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .nav .plus{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--primary)}
+
+  .pgbody{flex:1;min-height:0;overflow:hidden;padding:12px 16px}
+  .devname{font-size:19px;line-height:26px;font-weight:700;letter-spacing:-.4px}
+  .devid{margin-top:2px;font-size:12px;line-height:17px;color:var(--t2)}
+  .stats{display:flex;gap:10px;margin-top:12px}
+  .stat{flex:1;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+  .stat.p{background:var(--tint)}
+  .stat .k{font-size:11px;color:var(--t2);font-weight:600}
+  .stat.p .k{color:#5A68C8}
+  .stat .v{font-size:19px;font-weight:800;line-height:26px}
+  .stat .v small{font-size:10.5px;font-weight:600;color:var(--t2);margin-left:2px}
+
+  /* ---------- 遮罩 + 弹层 ---------- */
+  .scrim{position:absolute;left:0;right:0;top:82px;bottom:0;background:rgba(11,16,47,.34)}
+  .scrim.soft{background:rgba(11,16,47,.22)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:#fff;padding:8px 18px 20px;box-shadow:0 -14px 34px rgba(11,16,47,.2)}
+  .hdl{width:38px;height:4px;border-radius:2px;background:#DDE2EC;margin:0 auto 10px}
+  .shead{position:relative;display:flex;align-items:center;height:30px;margin-bottom:8px}
+  .shead h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.2px}
+  .shead .xb{position:absolute;right:-4px;top:-2px;width:30px;height:30px;border-radius:50%;background:#F3F5F9;display:flex;align-items:center;justify-content:center;color:#6C7691}
+
+  .prow{display:flex;align-items:center;gap:12px;padding:2px 0 12px}
+  .pthumb{width:54px;height:54px;flex:0 0 54px;border-radius:12px;background:#F7F8FB;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .pthumb img{width:100%;height:100%;object-fit:contain}
+  .pname{font-size:15px;line-height:21px;font-weight:600}
+  .pmeta{margin-top:2px;font-size:12px;line-height:17px;color:var(--t2)}
+
+  .stk{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--t2);padding-bottom:12px}
+  .stk b{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .lbl{display:flex;align-items:center;gap:6px;margin:2px 0 8px;font-size:13px;font-weight:600}
+  .lbl em{font-style:normal;margin-left:auto;font-size:11px;font-weight:600;color:var(--t3)}
+
+  .stepper{height:56px;display:grid;grid-template-columns:54px 1fr 54px;border:1px solid #C9D2F5;border-radius:12px;background:#EBEFFF;overflow:hidden}
+  .stepper .b{display:flex;align-items:center;justify-content:center;color:var(--primary)}
+  .stepper .b.dis{color:#B9C0D8}
+  .stepper .val{display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);border-right:1px solid var(--line);background:#fff;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* ---------- 层级触发器（只有层号 + 箭头） ---------- */
+  .ltrigger{width:100%;height:48px;margin-top:0;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left}
+  .ltrigger .t1{font-size:14.5px;font-weight:700;letter-spacing:-.1px}
+  .ltrigger .chev{margin-left:auto;display:flex;color:var(--t3)}
+
+  /* ---------- 底部滑动选择器 ---------- */
+  .psheet{position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:#fff;padding:8px 0 16px;box-shadow:0 -14px 34px rgba(11,16,47,.26)}
+  .pwheel{position:relative;height:220px;margin-top:2px;overflow:hidden}
+  .pwheel::before,.pwheel::after{content:"";position:absolute;left:0;right:0;height:76px;z-index:3;pointer-events:none}
+  .pwheel::before{top:0;background:linear-gradient(#fff 12%,rgba(255,255,255,0))}
+  .pwheel::after{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 88%)}
+  .pband{position:absolute;left:16px;right:16px;top:88px;height:44px;border-radius:12px;background:var(--tint2);z-index:1}
+  .pitem{position:absolute;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:center;z-index:2;color:#AEB7C8;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+  .pitem.near{color:#8C95AC;font-size:17px}
+  .pitem.far{opacity:.4}
+  .pitem.on{font-size:24px;font-weight:800;color:var(--primary);letter-spacing:-.5px}
+
+  /* ---------- 提示 ---------- */
+  .toast{position:absolute;left:50%;top:96px;transform:translateX(-50%);max-width:300px;padding:10px 14px;border-radius:12px;background:rgba(11,16,47,.92);color:#fff;font-size:12px;font-weight:600;line-height:17px;text-align:center;box-shadow:0 8px 22px rgba(11,16,47,.28);z-index:6}
+
+  /* ---------- 保质期 / 按钮 ---------- */
+  .shelfhead{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px}
+  .shelfhead b{font-size:13px;font-weight:600}
+  .shelfhead span{margin-left:auto;font-size:11px;color:var(--t3)}
+  .seg3{height:38px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border-radius:10px;background:#F1F3F8}
+  .seg3 span{display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:12px;font-weight:600;color:var(--t2)}
+  .seg3 span.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,16,47,.08);font-weight:700}
+  .desc{margin:8px 0 0;font-size:11px;line-height:17px;color:var(--t3)}
+
+  .btn-danger-weak{margin-top:16px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:var(--dangerbg);color:var(--danger);font-size:13px;font-weight:700}
+  .btn-primary{margin-top:10px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--primary);color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px}
+
+  /* ---------- 规格区 ---------- */
+  .specs{background:#fff;border:1px solid var(--doc-line);border-radius:14px;padding:18px;display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .zoom{position:relative;height:300px;border-radius:16px;background:#F7F8FB;border:1px solid #EDF1F7;overflow:hidden}
+  .zoom .pwheel{height:260px;margin-top:20px}
+  .zoom .pband{top:108px;left:24px;right:24px;height:44px}
+  .zoom .pitem{height:44px}
+  .spec-list{margin:0;padding:0;list-style:none}
+  .spec-list li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dashed #EDF1F7;font-size:12.5px;line-height:19px;color:#3D4A60}
+  .spec-list li:last-child{border-bottom:0}
+  .spec-list b{flex:0 0 118px;font-weight:700;color:var(--doc-ink)}
+  .spec-list code{font-family:SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#F2F5FA;padding:1px 5px;border-radius:4px}
+  .spec-note{margin:12px 0 0;font-size:12px;line-height:19px;color:#4A576D;padding:10px 12px;border-radius:10px;background:#F7F9FC;border:1px solid #EDF1F7}
+
+  /* ---------- 规则卡 ---------- */
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rule{background:#fff;border:1px solid var(--doc-line);border-radius:12px;padding:13px 15px;box-shadow:0 1px 3px rgba(23,43,77,.03)}
+  .rule b{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px}
+  .rule p{margin:0;font-size:12px;line-height:19px;color:#4A576D}
+  .rule code{font-family:SFMono-Regular,Menlo,monospace;font-size:11px;background:#F2F5FA;padding:1px 4px;border-radius:4px}
+  .rule.warn{border-color:#F3DCC4;background:#FFFBF6}
+
+  /* ---------- 落地 ---------- */
+  .land{background:#fff;border:1px solid var(--doc-line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 6px rgba(23,43,77,.03)}
+  .land h3{margin:0 0 8px;font-size:13px;font-weight:700}
+  .land ol{margin:0;padding-left:20px;font-size:12.5px;line-height:21px;color:#3D4A60}
+  .land ol li{margin-bottom:5px}
+  .land code{font-family:SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#F2F5FA;padding:1px 5px;border-radius:4px}
+  .land .split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-hd">
+    <h1>App · 补货「补到哪层」· 底部滑动选择</h1>
+    <span>VM-1001 · 曼谷机场 T1-A01 · 2026-12-03</span>
+  </div>
+
+  <div class="verdict">
+    <b>这一版改了什么</b>
+    <ul>
+      <li><b>只做方案一</b>：触发器点开后，底部升起一个<b>只有数字 1–7</b> 的滚轮，没有标题、没有副标题、没有确认按钮。</li>
+      <li><b>滑动即选中</b>：手指停下、数字吸附到中线的那一刻就写入，面板自动收起，省掉「完成」这一次点击。</li>
+      <li><b>触发器只留层号</b>：把原来的「第 1 层 · A1」「2 / 10」全部去掉，只显示「第 1 层」；上方补一行 <b>「货架层」</b> 小标题，和「本次补货」同一格式、同一字号，两块一眼能分清。</li>
+      <li><b>7 层</b>：按你说的 1–7 生成，层数从设备配置读，不写死；这台示例机 7 层。</li>
+      <li><b>唯一还会出现的文字</b>：数量被本层上限夹紧时的 toast（例：填了 8，切到上限 7 的层）。这属于结果反馈，不放进选择器。</li>
+    </ul>
+  </div>
+
+  <!-- 01 收起态 -->
+  <div class="board">
+    <div class="board-hd"><span class="idx">01</span><b>收起态</b><em>触发器只显示层号</em></div>
+    <div class="canvas">
+      <div class="ph-col">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span class="sicons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.8a6.7 6.7 0 0 1 9 0M6.2 9.4a2.7 2.7 0 0 1 3.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="currentColor"/></svg><span class="bat"><i></i></span></span></div>
+          <div class="nav">
+            <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <h1>补货</h1>
+            <span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </div>
+          <div class="pgbody">
+            <div class="devname">曼谷机场 T1-A01</div>
+            <div class="devid">VM-1001</div>
+            <div class="stats">
+              <div class="stat p"><div class="k">待补商品</div><div class="v">6<small>种</small></div></div>
+              <div class="stat"><div class="k">已录入</div><div class="v">0<small>件</small></div></div>
+            </div>
+          </div>
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="hdl"></div>
+            <div class="shead"><h2>批次信息</h2><span class="xb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></span></div>
+            <div class="prow">
+              <span class="pthumb"><img src="jpgk-platform/mobile/src/static/replenishment/product-1.png" alt=""></span>
+              <div><div class="pname">可口可乐 330ml</div><div class="pmeta">分布在 1、3 层 · 共 7 层</div></div>
+            </div>
+            <div class="stk"><span>当前库存</span><b>2</b></div>
+            <div class="lbl">本次补货</div>
+            <div class="stepper">
+              <span class="b dis"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg></span>
+              <span class="val">8</span>
+              <span class="b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            </div>
+            <div class="lbl" style="margin-top:14px">货架层</div>
+            <button class="ltrigger">
+              <span class="t1">第 1 层</span>
+              <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="shelfhead"><b>保质期</b><span>选填</span></div>
+            <div class="seg3"><span class="on">忽略</span><span>按生产日期</span><span>按到期时间</span></div>
+            <div class="btn-danger-weak">下架该商品</div>
+            <div class="btn-primary">保存</div>
+          </div>
+        </div>
+        <p class="ph-cap"><span class="num">1-A</span>上方是与「本次补货」<b>同格式</b>的「货架层」小标题，触发器本身高 <b>48px</b>，只有「第 1 层」和向下箭头。不写货道、不写库存，滚轮里也都没有。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 展开态 -->
+  <div class="board">
+    <div class="board-hd"><span class="idx">02</span><b>点开 · 底部滑动</b><em>只有 1–7，没有别的字</em><span class="tag rec">本版方案</span></div>
+    <div class="canvas">
+      <div class="ph-col">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span class="sicons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.8a6.7 6.7 0 0 1 9 0M6.2 9.4a2.7 2.7 0 0 1 3.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="currentColor"/></svg><span class="bat"><i></i></span></span></div>
+          <div class="nav">
+            <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <h1>补货</h1>
+            <span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </div>
+          <div class="pgbody">
+            <div class="devname">曼谷机场 T1-A01</div>
+            <div class="devid">VM-1001</div>
+            <div class="stats">
+              <div class="stat p"><div class="k">待补商品</div><div class="v">6<small>种</small></div></div>
+              <div class="stat"><div class="k">已录入</div><div class="v">0<small>件</small></div></div>
+            </div>
+          </div>
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="hdl"></div>
+            <div class="shead"><h2>批次信息</h2><span class="xb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></span></div>
+            <div class="prow">
+              <span class="pthumb"><img src="jpgk-platform/mobile/src/static/replenishment/product-1.png" alt=""></span>
+              <div><div class="pname">可口可乐 330ml</div><div class="pmeta">分布在 1、3 层 · 共 7 层</div></div>
+            </div>
+            <div class="stk"><span>当前库存</span><b>2</b></div>
+            <div class="lbl">本次补货</div>
+            <div class="stepper">
+              <span class="b dis"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg></span>
+              <span class="val">8</span>
+              <span class="b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            </div>
+            <div class="lbl" style="margin-top:14px">货架层</div>
+            <button class="ltrigger">
+              <span class="t1">第 1 层</span>
+              <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="shelfhead"><b>保质期</b><span>选填</span></div>
+            <div class="seg3"><span class="on">忽略</span><span>按生产日期</span><span>按到期时间</span></div>
+            <div class="btn-danger-weak">下架该商品</div>
+            <div class="btn-primary">保存</div>
+          </div>
+
+          <div class="scrim soft"></div>
+          <div class="psheet">
+            <div class="hdl"></div>
+            <div class="pwheel">
+              <span class="pband"></span>
+              <span class="pitem far" style="top:0">1</span>
+              <span class="pitem near" style="top:44px">2</span>
+              <span class="pitem on" style="top:88px">3</span>
+              <span class="pitem near" style="top:132px">4</span>
+              <span class="pitem far" style="top:176px">5</span>
+            </div>
+          </div>
+        </div>
+        <p class="ph-cap"><span class="num">2-A</span>手指滑到 3，中线高亮条压住的就是结果。<b>面板里没有标题、没有「完成」、没有货道和缺口</b>，只有数字；上下各留两行做渐隐，让人知道还能继续滑。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 松手生效 -->
+  <div class="board">
+    <div class="board-hd"><span class="idx">03</span><b>松手即生效</b><em>滑到 7，面板收起，数量按本层上限夹紧</em></div>
+    <div class="canvas">
+      <div class="ph-col">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span class="sicons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.8a6.7 6.7 0 0 1 9 0M6.2 9.4a2.7 2.7 0 0 1 3.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="currentColor"/></svg><span class="bat"><i></i></span></span></div>
+          <div class="nav">
+            <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <h1>补货</h1>
+            <span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </div>
+          <div class="pgbody">
+            <div class="devname">曼谷机场 T1-A01</div>
+            <div class="devid">VM-1001</div>
+            <div class="stats">
+              <div class="stat p"><div class="k">待补商品</div><div class="v">6<small>种</small></div></div>
+              <div class="stat"><div class="k">已录入</div><div class="v">0<small>件</small></div></div>
+            </div>
+          </div>
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="hdl"></div>
+            <div class="shead"><h2>批次信息</h2><span class="xb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></span></div>
+            <div class="prow">
+              <span class="pthumb"><img src="jpgk-platform/mobile/src/static/replenishment/product-1.png" alt=""></span>
+              <div><div class="pname">可口可乐 330ml</div><div class="pmeta">分布在 1、3 层 · 共 7 层</div></div>
+            </div>
+            <div class="stk"><span>当前库存</span><b>2</b></div>
+            <div class="lbl">本次补货</div>
+            <div class="stepper">
+              <span class="b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg></span>
+              <span class="val">7</span>
+              <span class="b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            </div>
+            <div class="lbl" style="margin-top:14px">货架层</div>
+            <button class="ltrigger">
+              <span class="t1">第 7 层</span>
+              <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="shelfhead"><b>保质期</b><span>选填</span></div>
+            <div class="seg3"><span class="on">忽略</span><span>按生产日期</span><span>按到期时间</span></div>
+            <div class="btn-danger-weak">下架该商品</div>
+            <div class="btn-primary">保存</div>
+          </div>
+          <div class="toast">已按第 7 层上限调整为 7</div>
+        </div>
+        <p class="ph-cap"><span class="num">3-A</span>松手 → 面板收起 → 触发器变「第 7 层」，三个动作一次完成。原来填的是 8，第 7 层只剩 7 个位，<b>数量自动夹到 7 并给出唯一一句文字提示</b>。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 规格 -->
+  <div class="board">
+    <div class="board-hd"><span class="idx">04</span><b>滚轮规格</b><em>照着这张表就能还原</em></div>
+    <div class="specs">
+      <div class="zoom">
+        <div class="pwheel">
+          <span class="pband"></span>
+          <span class="pitem far" style="top:20px">2</span>
+          <span class="pitem near" style="top:64px">3</span>
+          <span class="pitem on" style="top:108px">4</span>
+          <span class="pitem near" style="top:152px">5</span>
+          <span class="pitem far" style="top:196px">6</span>
+        </div>
+      </div>
+      <div>
+        <ul class="spec-list">
+          <li><b>层数</b><span>1–7，从设备配置读，示例机 7 层</span></li>
+          <li><b>面板高度</b><span>264px（把手 8 + 滚轮 220 + 底部安全区 16 + 圆角）</span></li>
+          <li><b>行高 / 可见行</b><span>44px / 5 行，上下各两行渐隐，渐隐高 76px</span></li>
+          <li><b>数字字号</b><span>选中 24px / 800；相邻 17px / 600；外侧 16px + 40% 透明</span></li>
+          <li><b>选中条</b><span>左右 16px，高 44px，圆角 12，<code>#F1F3FF</code>，无边框</span></li>
+          <li><b>吸附</b><span><code>scroll-snap-type:y mandatory</code>，行 <code>scroll-snap-align:center</code>，<code>padding-block:88px</code></span></li>
+          <li><b>生效时机</b><span>滚动停止（<code>scrollend</code>，降级 120ms 防抖）→ 写入 → 收起，约 180ms</span></li>
+          <li><b>关闭</b><span>点面板外或下滑把手；不发生产生变更，保留原来的层</span></li>
+        </ul>
+        <p class="spec-note">滚轮内容就这 7 个数字。要做「被其他商品占用的层不可选」，只能把该数字降到 30% 透明并让吸附跳过它 —— 不加任何文字标注；如果业务上必须写明原因，就不要放进滚轮，改成选中后 toast 拦截。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 规则 -->
+  <div class="board">
+    <div class="board-hd"><span class="idx">05</span><b>配套规则</b><em>不写清这几条，滚轮会变成新的坑</em></div>
+    <div class="rules">
+      <div class="rule">
+        <b>1. 默认停在哪一层</b>
+        <p>打开时滚轮直接停在「已放该商品、且缺口最大」的那层（示例是第 1 层）。用户多数情况直接松手就行，不必先滑。</p>
+      </div>
+      <div class="rule">
+        <b>2. 上限按本层算</b>
+        <p>上限 = 本层容量 − 本层库存。第 1 层 2/10，上限 8；第 7 层 0/7，上限 7。不是这款商品所有层的合计缺口。</p>
+      </div>
+      <div class="rule warn">
+        <b>3. 换层后越界必须夹紧</b>
+        <p>填 8 → 滑到只剩 7 个位的一层，自动变 7，给一句「已按第 7 层上限调整为 7」。不要静默改，也不要弹窗让人再确认一次。</p>
+      </div>
+      <div class="rule">
+        <b>4. 只有一层时不弹滚轮</b>
+        <p>单层设备或该商品只在一个层位时，触发器变只读摘要，点了不响应。别让人滑一个只有一个数字的轮子。</p>
+      </div>
+      <div class="rule">
+        <b>5. 层数来自设备配置</b>
+        <p>7 只是这台机器。真机 5、6、8 层都要按实际生成；演示数据（<code>layer:1–4</code>）只有 4 层，滚轮会是 1–4。</p>
+      </div>
+      <div class="rule">
+        <b>6. 双门柜用连续层号</b>
+        <p>左右门合计 8 层就排 1–8，滚轮不变；触发器需要区分门时写「右 · 第 3 层」，这是唯一允许在触发器里多出来的字。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 落地 -->
+  <div class="board">
+    <div class="board-hd"><span class="idx">06</span><b>落地改动</b><em>确认后再动代码</em></div>
+    <div class="land">
+      <div class="split">
+        <div>
+          <h3>改哪里</h3>
+          <ol>
+            <li><code>cabinet-restock-c.html</code>：<code>#nvQty</code> 之后插 <code>.ltrigger</code>，点击展开 <code>.psheet</code>。</li>
+            <li>新增 <code>.ltrigger / .psheet / .pwheel / .pitem / .pband</code>，不碰现有样式。</li>
+            <li>滚轮用原生滚动 + scroll-snap，不用第三方 picker，包体不变。</li>
+            <li>读取层的方法：<code>Math.round(wheel.scrollTop / 44) + 1</code>，写入 <code>selected.layer</code>。</li>
+            <li><code>setAdd()</code> 增加 <code>min(add, layer.max - layer.cur)</code> 夹紧，夹紧时复用现有 toast。</li>
+            <li>数据侧按 <code>name</code> 聚合 <code>layers:[{layer, slot, cur, max}]</code>，保存时把 <code>add</code> 写回对应层。</li>
+          </ol>
+        </div>
+        <div>
+          <h3>没有采用的部分</h3>
+          <ol>
+            <li><b>平铺 2×3</b>：7 层放不下，且你已经选了滑动方式，这版不再画。</li>
+            <li><b>层选择弹层里的货道与缺口</b>：全部去掉，滚轮只留数字。</li>
+            <li><b>「完成 / 取消」按钮</b>：去掉，松手即生效、点空白即取消。</li>
+            <li><b>「补到哪层」文案</b>：改为「货架层」，与「本次补货」同格式，不再另造一套标题样式。</li>
+          </ol>
+          <p style="margin:10px 0 0;font-size:12px;line-height:19px;color:#4A576D">代价是「看不见各层缺口」。补货员如果想知道哪层更空，还是得回列表看层分组；如果这一点在实际使用中成为问题，再考虑在触发器右侧加一个缺口数字。</p>
+        </div>
+      </div>
+      <p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #EDF1F7;font-size:12px;line-height:19px;color:#7A8AA3">设计与代码都还没动：<code>cabinet-restock-c.html</code> 保持原样，本文件只是 v2 设计稿。确认这版后我再按上面的六条落地，并保留方案 A / B 的弹层结构不变。</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
