@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基本信息排版优化 · 两版对比（方案 B / 方案 C）</title>
+<style>
+:root{
+  --brand:#3b5bdb;--brand-tint:#eef2ff;--brand-line:#c9d2ff;
+  --ink:#111827;--mut:#62748e;--faint:#90a1b9;--line:#d9e1ec;--line-2:#edf1f6;
+  --ok:#2f9e6e;--bad:#dc2626;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#eceff4;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+.page{max-width:1500px;margin:0 auto;padding:30px 26px 64px}
+.doch{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:8px;flex-wrap:wrap}
+.doch h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.doch .sub{color:var(--mut);font-size:13px;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--mut);font-weight:600}
+.chip.b{background:var(--brand-tint);border-color:var(--brand-line);color:var(--brand)}
+.chip.g{background:#e8f7f0;border-color:#bfe8d3;color:var(--ok)}
+.banner{margin-top:16px;background:#fff;border:1px solid var(--brand-line);border-left:4px solid var(--brand);border-radius:10px;padding:13px 16px;font-size:12.5px;color:var(--mut);line-height:1.7}
+.banner b{color:var(--ink)}
+
+.side{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px #0f172a0d,0 8px 24px #0f172a0a}
+.card.b{border-color:var(--brand-line)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line-2);background:#fbfcfe}
+.ch .t{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800}
+.ch .t .badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--brand);color:#fff;font-size:12px;font-weight:800}
+.ch .t small{font-size:11.5px;color:var(--faint);font-weight:600}
+.ch a{font-size:11.5px;color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}
+.ch a:hover{text-decoration:underline}
+.switch{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.switch button{border:0;background:#fff;padding:5px 10px;font-size:11px;font-weight:700;color:var(--mut);cursor:pointer}
+.switch button.on{background:var(--brand);color:#fff}
+.switch button+button{border-left:1px solid var(--line)}
+.tools{display:flex;align-items:center;gap:10px}
+.frame{width:100%;height:724px;border:0;display:block;background:#fff}
+.cap{padding:12px 16px;border-top:1px solid var(--line-2);font-size:12px;color:var(--mut);line-height:1.65}
+.cap b{color:var(--ink)}
+
+.sec{margin-top:26px}
+.sech{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.sech .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:800}
+.sech h2{font-size:17px;font-weight:800}
+.sech .note{margin-left:auto;font-size:12px;color:var(--faint)}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:11px 15px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:#f8fafc;color:var(--mut);font-size:11.5px;font-weight:700}
+th:first-child{width:17%}
+td:first-child{font-weight:700;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td .b{color:var(--brand);font-weight:700}
+.common{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cm{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.cm .k{font-size:11px;font-weight:800;color:var(--ok);margin-bottom:6px}
+.cm b{font-size:12.5px;display:block;margin-bottom:4px}
+.cm span{font-size:11.5px;color:var(--mut);line-height:1.6}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.pc h4{font-size:13.5px;font-weight:800;margin-bottom:8px}
+.pc p{font-size:12px;color:var(--mut);line-height:1.7}
+.pc .tag{display:inline-block;margin-bottom:9px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--brand-tint);color:var(--brand)}
+.foot{text-align:center;color:var(--faint);font-size:11.5px;margin-top:30px}
+@media(max-width:1180px){.side,.pick{grid-template-columns:1fr}.common{grid-template-columns:repeat(2,1fr)}.frame{height:700px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doch">
+    <div>
+      <h1>基本信息排版优化 · 两版对比</h1>
+      <div class="sub">方案 B（轻浮层 / 紧凑栅格）　·　方案 C（三列栅格 / 分区面板）　|　两版均严格零新增文字、零功能增删</div>
+    </div>
+    <div class="chips">
+      <span class="chip b">两版设计</span>
+      <span class="chip g">零新增文案</span>
+      <span class="chip">2026-12-09</span>
+      <span class="chip">仅设计 · 未改代码</span>
+    </div>
+  </div>
+
+  <div class="banner">
+    <b>相对上一版的共同修正：</b>上一版浮层里出现了「已选 2 个型号」「点选型号即生效，可多选」等新文案，越过了「不改变任何内容」的边界。这两版已全部移除 —— 浮层内只保留原有选项 <b>技诺 / 富士 / 全选 / JL320 / FVM-C130N</b>，页面所有标题、标签、提示、按钮、型号名一字未动。
+    <div style="margin-top:9px;display:flex;align-items:center;gap:10px">
+      <span style="color:var(--ink);font-weight:700">查看状态：</span>
+      <span class="switch"><button id="btnOpen" class="on">下拉展开（看浮层）</button><button id="btnClosed">下拉收起（看表单栅格）</button></span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card b">
+      <div class="ch">
+        <div class="t"><span class="badge">B</span>轻浮层 / 紧凑栅格 <small>· v2</small></div>
+        <a href="DESIGN-prepack2-basicinfo-layout-v2.html" target="_blank">打开完整稿 ↗</a>
+      </div>
+      <iframe class="frame" src="DESIGN-prepack2-basicinfo-layout-v2.html#preview" title="方案 B 预览"></iframe>
+      <div class="cap"><b>关键词：</b>420px 轻量浮层、品牌横向切换、型号双列、价格框撑满列宽、图片与提示同排。改动幅度小，最贴近现有 UI。</div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="t"><span class="badge" style="background:#2434C8">C</span>三列栅格 / 分区面板 <small>· v3</small></div>
+        <a href="DESIGN-prepack2-basicinfo-layout-v3.html" target="_blank">打开完整稿 ↗</a>
+      </div>
+      <iframe class="frame" src="DESIGN-prepack2-basicinfo-layout-v3.html#preview" title="方案 C 预览"></iframe>
+      <div class="cap"><b>关键词：</b>三列等宽栅格、浅蓝底分区、细线分组、全宽结构化浮层、品牌色条 + 型号行卡。信息密度更高，层级更清晰。</div>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="sech"><span class="no">1</span><h2>两版差异</h2><span class="note">文字与功能两版完全一致</span></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>对比项</th><th>方案 B · 轻浮层 / 紧凑栅格</th><th>方案 C · 三列栅格 / 分区面板</th></tr></thead>
+        <tbody>
+          <tr><td>下拉浮层</td><td><span class="b">420px 轻量浮层</span>，锚定触发框左下，只遮住一小块区域，下方字段仍可见</td><td><span class="b">全宽结构化面板</span>，贴合字段宽度，只盖住下一行</td></tr>
+          <tr><td>品牌区</td><td>横向 chip 切换（技诺 / 富士），省掉一条滚动条</td><td>竖向品牌栏保留，选中项加左侧色条与圆点</td></tr>
+          <tr><td>型号区</td><td>两列网格，紧凑</td><td>带描边的行卡，单选态更明确</td></tr>
+          <tr><td>表单栅格</td><td>沿用 2 列；价格框改为撑满列宽，与右列对齐</td><td>改为 <span class="b">3 列等宽</span>，名称 / 编码 / 价格一行放完</td></tr>
+          <tr><td>分区方式</td><td>单一白卡，靠间距与浮层建立层次</td><td><span class="b">浅蓝底机器区 + 白底字段区</span>，中间 1px 细线分组</td></tr>
+          <tr><td>图片区域</td><td>96px 缩略图，提示文字移到右侧同排</td><td>88px 缩略图，提示文字同排，上方有分组细线</td></tr>
+          <tr><td>视觉气质</td><td>克制、轻巧、改动最小</td><td>结构化、信息密度高、层级更强</td></tr>
+          <tr><td>实现成本</td><td>低：主要改浮层定位 + 几处 CSS 宽度</td><td>中：字段栅格列数与分区包裹需调整</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sech"><span class="no">2</span><h2>两版共同点</h2><span class="note">均满足本轮约束</span></div>
+    <div class="common">
+      <div class="cm"><div class="k">CONTENT</div><b>零新增文字</b><span>浮层内只有原有选项，页面所有标题、标签、提示、按钮、型号名一字未动。</span></div>
+      <div class="cm"><div class="k">FUNCTION</div><b>零功能增删</b><span>品牌切换、全选、多选、tag 移除、清空、状态开关、取消 / 下一步全部保留。</span></div>
+      <div class="cm"><div class="k">LAYOUT</div><b>浮层不推动字段</b><span>展开改为绝对定位浮层，不再内联撑开，下方字段不位移、页面不跳动。</span></div>
+      <div class="cm"><div class="k">ALIGN</div><b>价格框对齐栅格</b><span>去掉 220px 固定宽，价格框与其它字段同宽，消除右侧错位。</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sech"><span class="no">3</span><h2>选择建议</h2><span class="note">供确认后进入开发</span></div>
+    <div class="pick">
+      <div class="pc"><span class="tag">选 B，如果</span><h4>希望改动最小、最贴近现有 UI</h4><p>保留两列栅格和单白卡结构，只把下拉做成小浮层、把价格框和图片提示对齐。风险低、开发快，视觉上更轻。</p></div>
+      <div class="pc"><span class="tag" style="background:#eef2ff;color:#2434C8">选 C，如果</span><h4>希望层级更清楚、纵向更省空间</h4><p>三列让表单更矮，底色分区把「机器关联」与「商品字段」分开。适合字段后续还会增多的场景，但改动幅度略大。</p></div>
+    </div>
+  </section>
+
+  <div class="foot">两版均为设计稿，未改动任何现有代码　|　确认版本后仅调整 CSS 定位与 DOM 包裹结构，字段与文案不动</div>
+</div>
+<script>
+(function(){
+  var f2=document.querySelectorAll('.frame')[0], f3=document.querySelectorAll('.frame')[1];
+  var b2='DESIGN-prepack2-basicinfo-layout-v2.html', b3='DESIGN-prepack2-basicinfo-layout-v3.html';
+  var bo=document.getElementById('btnOpen'), bc=document.getElementById('btnClosed');
+  function set(closed){
+    f2.src=b2+'#preview'+(closed?'-closed':'')+'&t='+Date.now();
+    f3.src=b3+'#preview'+(closed?'-closed':'')+'&t='+Date.now();
+    bo.classList.toggle('on',!closed); bc.classList.toggle('on',closed);
+  }
+  bo.addEventListener('click',function(){set(false)});
+  bc.addEventListener('click',function(){set(true)});
+})();
+</script>
+</body>
+</html>

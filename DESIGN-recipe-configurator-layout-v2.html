@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>步骤参数配置 · 布局设计 v2</title>
+<style>
+:root{
+  --blue:#2434C8;--blue2:#4056E8;--blueSoft:#EEF1FF;--blueLine:#D8DEFF;
+  --ink:#182236;--ink2:#39445A;--muted:#7A8498;--line:#E6EAF0;--line2:#EDF0F5;
+  --bg:#F5F7FA;--white:#fff;--green:#16865C;--greenBg:#EAF7F0;
+  --amber:#B7791F;--red:#C23B42;--shadow:0 8px 28px rgba(25,39,75,.055);
+  --r:12px;--r-card:16px;--r-ctl:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:20}
+.top-left,.brand,.crumb,.top-right{display:flex;align-items:center}
+.brand{gap:9px;font-weight:750;font-size:15px}
+.logo{width:29px;height:29px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+.crumb{gap:8px;margin-left:20px;color:var(--muted);font-size:12px}
+.crumb strong{color:var(--ink2)}
+.top-right{gap:8px}
+.counter{padding:6px 9px;border-radius:7px;background:#F2F4F8;color:#657087;font-size:11px;font-weight:650}
+.btn{border:1px solid #DCE1EA;background:#fff;color:#414B60;border-radius:8px;padding:8px 11px;font-weight:650;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{border-color:#AEB9D0;background:#FAFBFF}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue2);border-color:var(--blue2)}
+.btn-small{padding:6px 9px;font-size:11px}
+
+/* 页面容器 */
+.page{flex:1;width:100%;max-width:1560px;margin:0 auto;padding:18px 22px 26px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+
+/* 最上卡：杯型 / 温度 */
+.card-variant{padding:18px 20px}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.card-head h2{margin:0;font-size:15px;font-weight:750;letter-spacing:.2px}
+.blue-icon{width:20px;height:20px;border-radius:6px;background:var(--blueSoft);color:var(--blue);display:inline-grid;place-items:center;font-size:12px;font-weight:800}
+.tag{font-size:10px;font-weight:700;color:var(--blue);background:var(--blueSoft);border:1px solid var(--blueLine);border-radius:6px;padding:3px 7px}
+.variant-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.variant-card{border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;background:#FCFDFF}
+.variant-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.variant-card-title{font-size:12px;font-weight:750;color:var(--ink2)}
+.switch-control{display:inline-flex;cursor:pointer}
+.switch-control input{position:absolute;opacity:0;width:0;height:0}
+.switch-track{width:30px;height:17px;border-radius:9px;background:#CFD5E0;position:relative;transition:.18s}
+.switch-track:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.switch-control input:checked + .switch-track{background:var(--blue)}
+.switch-control input:checked + .switch-track:after{transform:translateX(13px)}
+.variant-options{display:flex;flex-wrap:wrap;gap:7px}
+.variant-opt{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:600;color:#5A6478}
+.variant-opt.on{border-color:var(--blue);background:var(--blueSoft);color:var(--blue);font-weight:750}
+.variant-current{margin-top:14px;display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.variant-current span{font-size:11px;color:var(--muted)}
+.variant-current strong{font-size:12px;color:var(--ink);background:#F2F4F8;border-radius:6px;padding:4px 9px}
+
+/* 大卡 */
+.card-main{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:560px;overflow:hidden}
+.step-rail{border-right:1px solid var(--line);background:#FBFCFE;display:flex;flex-direction:column}
+.step-rail-head{padding:16px 15px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2)}
+.step-rail-head h2{margin:0;font-size:13px;font-weight:750;display:flex;align-items:center;gap:7px}
+.count-pill{background:var(--blueSoft);color:var(--blue);border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800}
+.step-rail-head .btn{margin-left:auto}
+.step-list{padding:9px;display:flex;flex-direction:column;gap:6px}
+.step{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:10px 10px;width:100%;transition:.14s}
+.step:hover{background:#F2F5FB}
+.step.active{background:var(--blueSoft);border-color:var(--blueLine)}
+.step-num{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:#E9EDF5;color:#6B7590;display:grid;place-items:center;font-size:11px;font-weight:800}
+.step.active .step-num{background:var(--blue);color:#fff}
+.step-content{display:flex;flex-direction:column;gap:3px;min-width:0}
+.step-title{font-size:12px;font-weight:750;color:var(--ink);display:flex;align-items:center;gap:7px}
+.step-status{font-size:10px;font-weight:650;color:var(--muted);background:#EFF2F7;border-radius:5px;padding:1px 6px}
+.step.active .step-status{background:#fff;color:var(--blue)}
+.step-desc{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 右侧小卡堆叠 */
+.main-stack{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;background:#fff}
+.subcard{border:1px solid var(--line2);border-radius:var(--r);background:#fff;overflow:hidden}
+.subcard > .sc-head{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#FAFBFE;border-bottom:1px solid var(--line2)}
+.subcard > .sc-head h3{margin:0;font-size:12.5px;font-weight:750;color:var(--ink)}
+.sc-head .sp{flex:1}
+.sc-body{padding:14px}
+
+/* 小卡①制作步骤 */
+.info-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+.field label{display:block;font-size:11px;font-weight:650;color:#59647A;margin-bottom:6px}
+.field select,.field input[type=number]{width:100%;height:34px;border:1px solid #DCE1EA;border-radius:var(--r-ctl);background:#fff;padding:0 9px;color:var(--ink);outline:none}
+.field select:focus,.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,52,200,.1)}
+.req{color:var(--red)}
+.amount-wrap{display:flex;align-items:center;border:1px solid #DCE1EA;border-radius:var(--r-ctl);height:34px;background:#fff;overflow:hidden}
+.amount-wrap input{border:0;flex:1;min-width:0;height:100%;padding:0 9px;outline:none;color:var(--ink)}
+.amount-wrap span{padding:0 10px;color:var(--muted);font-size:11px;background:#F6F8FB;height:100%;display:grid;place-items:center;border-left:1px solid var(--line2)}
+
+/* 小卡②参数 */
+.eye-toggle{width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:#fff;display:inline-grid;place-items:center;padding:0;color:#697095}
+.eye-toggle:hover{border-color:var(--blue);color:var(--blue)}
+.eye-toggle svg{width:15px;height:15px}
+.search input{height:30px;width:190px;border:1px solid #DCE1EA;border-radius:8px;padding:0 10px;font-size:11px;outline:none;background:#fff}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,52,200,.1)}
+.pgroup{border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:14px;background:#fff}
+.pgroup:last-child{margin-bottom:0}
+.pgroup-title{display:inline-flex;align-items:center;height:24px;padding:0 9px;margin-bottom:14px;border-radius:8px;background:var(--blueSoft);color:var(--blue);font-size:12px;font-weight:750}
+.param-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px}
+.param-field{min-width:0}
+.param-label{font-size:12px;font-weight:650;color:var(--ink2);line-height:1.35;height:32px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.param-range{font-size:10px;line-height:1.3;color:#9AA3B5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 6px}
+.param-ctl{width:100%;height:34px;border:1px solid #DCE1EA;border-radius:var(--r-ctl);background:#fff;padding:0 8px;font-size:12px;color:var(--ink);display:flex;align-items:center}
+.param-ctl input{border:0;outline:none;width:100%;color:var(--ink);font-size:12px}
+.param-ctl .unit{color:var(--muted);font-size:11px;white-space:nowrap}
+.param-ctl select{border:0;outline:none;width:100%;background:transparent;color:var(--ink);font-size:12px}
+.hide-group-names .pgroup-title{display:none}
+.hide-group-names .pgroup{padding:12px 14px}
+
+/* 小卡③个性化 */
+.personal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.personal-name{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font-size:12px;font-weight:700;color:var(--ink);width:110px}
+.personal-sub{font-size:10.5px;color:var(--muted)}
+.opt-row{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 14px;font-size:11.5px;font-weight:650;color:#5A6478}
+.opt.on{border-color:var(--blue);background:var(--blueSoft);color:var(--blue);font-weight:750}
+
+/* 下卡：导入导出 */
+.excel-body{padding:16px 20px}
+.excel-help{font-size:11px;color:#697095;margin-bottom:12px}
+.excel-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.excel-act-btns{display:flex;gap:7px;flex-wrap:wrap}
+.excel-cap{font-size:10px;font-weight:750;color:#566178;margin:16px 0 6px}
+.excel-table-wrap{border:1px solid var(--line);border-radius:8px;overflow:auto}
+.excel-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.excel-table th{background:#F6F8FC;color:#59647A;font-weight:700;text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}
+.excel-table td{padding:8px 11px;border-bottom:1px solid var(--line2);color:#4C556B}
+.excel-table tr:last-child td{border-bottom:0}
+.excel-note{font-size:10.5px;color:var(--muted);margin-top:10px}
+.excel-columns{display:flex;gap:18px;margin-top:10px;font-size:10px;color:var(--blue);font-weight:700}
+
+/* 底栏 */
+.actionbar{height:62px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;bottom:0;z-index:20}
+.save-hint{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.save-dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.action-right{display:flex;gap:8px}
+
+@media(max-width:1080px){
+  .card-main{grid-template-columns:210px minmax(0,1fr)}
+  .info-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .page{padding:12px}
+  .variant-grid{grid-template-columns:1fr}
+  .card-main{grid-template-columns:1fr}
+  .step-rail{border-right:0;border-bottom:1px solid var(--line)}
+  .info-grid{grid-template-columns:1fr}
+  .crumb{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand"><span class="logo">V</span><span>VendSolution</span></div>
+      <div class="crumb">配方管理 <span>›</span> <strong>步骤参数配置</strong></div>
+    </div>
+    <div class="top-right">
+      <span class="counter">配方模板 · 编辑中</span>
+      <button class="btn btn-ghost">关闭 ×</button>
+    </div>
+  </header>
+
+  <div class="page">
+    <!-- 最上卡：杯型 / 温度 -->
+    <section class="card card-variant">
+      <div class="card-head"><span class="blue-icon">≡</span><h2>步骤设置</h2><span class="tag">当前步骤</span><span style="font-size:11px;color:var(--muted)">步骤 1 · 可可粉</span></div>
+      <div class="variant-grid">
+        <section class="variant-card">
+          <div class="variant-card-head"><div class="variant-card-title">杯型</div><label class="switch-control"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+          <div class="variant-options">
+            <button class="variant-opt on">大杯</button><button class="variant-opt">小杯</button><button class="variant-opt">中杯</button>
+          </div>
+        </section>
+        <section class="variant-card">
+          <div class="variant-card-head"><div class="variant-card-title">温度</div><label class="switch-control"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+          <div class="variant-options">
+            <button class="variant-opt on">热</button><button class="variant-opt">常温</button><button class="variant-opt">冰</button><button class="variant-opt">冷</button>
+          </div>
+        </section>
+      </div>
+      <div class="variant-current"><span>当前配方</span><strong>默认配方</strong></div>
+    </section>
+
+    <!-- 大卡：步骤列表 + 三张小卡 -->
+    <section class="card card-main">
+      <!-- 左侧步骤列表 -->
+      <aside class="step-rail">
+        <div class="step-rail-head"><h2>制作步骤 <span class="count-pill">3</span></h2><button class="btn btn-small">＋ 新建</button></div>
+        <div class="step-list">
+          <button class="step active">
+            <span class="step-num">1</span>
+            <span class="step-content"><span class="step-title">可可粉 <span class="step-status">12 个配方</span></span><span class="step-desc">大杯 · 热 · 热水 50ml</span></span>
+          </button>
+          <button class="step">
+            <span class="step-num">2</span>
+            <span class="step-content"><span class="step-title">糖 <span class="step-status">4 个配方</span></span><span class="step-desc">默认 · 热 · 温水 30ml</span></span>
+          </button>
+          <button class="step">
+            <span class="step-num">3</span>
+            <span class="step-content"><span class="step-title">牛奶 <span class="step-status">1 个配方</span></span><span class="step-desc">默认 · 默认 · 冷水 100ml</span></span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右侧三张小卡 -->
+      <div class="main-stack" id="mainStack">
+        <!-- 小卡① 制作步骤 -->
+        <section class="subcard">
+          <div class="sc-head"><span class="blue-icon">◆</span><h3>制作步骤</h3></div>
+          <div class="sc-body">
+            <div class="info-grid">
+              <div class="field"><label>选择原料 <span class="req">*</span></label>
+                <select><option>可可粉 · 粉料</option><option>糖 · 粉料</option><option>咖啡豆 · 豆类</option><option>牛奶 · 液体</option><option>抹茶粉 · 粉料</option></select>
+              </div>
+              <div class="field"><label>水类型</label>
+                <select><option>热水</option><option>冷水</option><option>温水</option></select>
+              </div>
+              <div class="field"><label>水量</label>
+                <div class="amount-wrap"><input type="number" value="50"><span>ml</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 小卡② 参数 -->
+        <section class="subcard">
+          <div class="sc-head">
+            <span class="blue-icon">≡</span><h3>参数填写</h3>
+            <button class="eye-toggle" id="eyeBtn" type="button" title="隐藏组件名称" aria-label="隐藏组件名称">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            </button>
+            <span class="sp"></span>
+            <div class="search"><input placeholder="搜索参数名称"></div>
+          </div>
+          <div class="sc-body">
+            <div class="pgroup">
+              <span class="pgroup-title">出料器</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">出料速度</div><div class="param-range">10–200 g/s</div><div class="param-ctl"><input value="60"><span class="unit">g/s</span></div></div>
+                <div class="param-field"><div class="param-label">出料量</div><div class="param-range">1–100 g</div><div class="param-ctl"><input value="15"><span class="unit">g</span></div></div>
+                <div class="param-field"><div class="param-label">出料时间</div><div class="param-range">1–30 s</div><div class="param-ctl"><input value="3"><span class="unit">s</span></div></div>
+              </div>
+            </div>
+            <div class="pgroup">
+              <span class="pgroup-title">冲泡器</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">冲泡时间</div><div class="param-range">5–60 s</div><div class="param-ctl"><input value="25"><span class="unit">s</span></div></div>
+                <div class="param-field"><div class="param-label">水温</div><div class="param-range">80–100 ℃</div><div class="param-ctl"><input value="92"><span class="unit">℃</span></div></div>
+                <div class="param-field"><div class="param-label">压力</div><div class="param-range">0–15 bar</div><div class="param-ctl"><input value="9"><span class="unit">bar</span></div></div>
+              </div>
+            </div>
+            <div class="pgroup">
+              <span class="pgroup-title">搅拌器</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">搅拌速度</div><div class="param-range">低 / 中 / 高</div><div class="param-ctl"><select><option>中</option></select></div></div>
+                <div class="param-field"><div class="param-label">搅拌时间</div><div class="param-range">1–30 s</div><div class="param-ctl"><input value="5"><span class="unit">s</span></div></div>
+              </div>
+            </div>
+            <div class="pgroup">
+              <span class="pgroup-title">制冰器</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">出冰量</div><div class="param-range">20–200 g</div><div class="param-ctl"><input value="60"><span class="unit">g</span></div></div>
+              </div>
+            </div>
+            <div class="pgroup">
+              <span class="pgroup-title">液体泵</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">出液量</div><div class="param-range">10–300 ml</div><div class="param-ctl"><input value="100"><span class="unit">ml</span></div></div>
+                <div class="param-field"><div class="param-label">出液速度</div><div class="param-range">5–50 ml/s</div><div class="param-ctl"><input value="20"><span class="unit">ml/s</span></div></div>
+              </div>
+            </div>
+            <div class="pgroup">
+              <span class="pgroup-title">BIB泵</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">出浆量</div><div class="param-range">10–200 ml</div><div class="param-ctl"><input value="40"><span class="unit">ml</span></div></div>
+              </div>
+            </div>
+            <div class="pgroup">
+              <span class="pgroup-title">研磨器</span>
+              <div class="param-grid">
+                <div class="param-field"><div class="param-label">研磨粗细</div><div class="param-range">细 / 中 / 粗</div><div class="param-ctl"><select><option>中</option></select></div></div>
+                <div class="param-field"><div class="param-label">研磨时间</div><div class="param-range">1–20 s</div><div class="param-ctl"><input value="8"><span class="unit">s</span></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 小卡③ 个性化 -->
+        <section class="subcard">
+          <div class="sc-head"><span class="blue-icon">◇</span><h3>个性化设置</h3></div>
+          <div class="sc-body">
+            <div class="personal-head">
+              <input class="personal-name" value="甜度">
+              <span class="count-pill">当前步骤 · 最多 1 项</span>
+              <span class="personal-sub">顾客端显示名称</span>
+              <span style="flex:1"></span>
+              <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#59647A;font-weight:650"><input type="checkbox" checked style="accent-color:var(--blue);width:14px;height:14px"> 启用</label>
+            </div>
+            <div class="opt-row"><button class="opt">少量</button><button class="opt on">标准</button><button class="opt">多量</button></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 下卡：导入导出 -->
+    <section class="card card-excel">
+      <div class="card-head"><span class="file-icon blue-icon">X</span><h2>导入 / 导出 Excel</h2><span style="font-size:11px;color:var(--muted)">当前步骤全部配方版本</span></div>
+      <div class="excel-body">
+        <div class="excel-help">导出会包含当前步骤已启用的杯型、温度组合；导入时按「参数编码 + 杯型 + 温度」匹配配方参数。</div>
+        <div class="excel-actions">
+          <div class="excel-act-btns">
+            <button class="btn btn-small">↑ 导入 Excel</button>
+            <button class="btn btn-small">↓ 下载模板</button>
+            <button class="btn btn-small btn-primary">↓ 导出当前步骤</button>
+          </div>
+        </div>
+        <div class="excel-cap">Excel 工作表格式预览 · 参数配置</div>
+        <div class="excel-table-wrap">
+          <table class="excel-table">
+            <thead><tr><th>步骤名称</th><th>杯型</th><th>温度</th><th>原料</th><th>水类型</th><th>水量（ml）</th><th>参数名称</th><th>参数编码</th><th>参数值</th><th>单位</th></tr></thead>
+            <tbody>
+              <tr><td>可可粉</td><td>大杯</td><td>热</td><td>可可粉 · 粉料</td><td>热水</td><td>50</td><td>出料量</td><td>out_qty</td><td>15</td><td>g</td></tr>
+              <tr><td>可可粉</td><td>大杯</td><td>热</td><td>可可粉 · 粉料</td><td>热水</td><td>50</td><td>水温</td><td>water_temp</td><td>92</td><td>℃</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="excel-note">每行对应一个配方版本中的一个参数。参数编码用于准确识别字段，请勿修改；杯型和温度用于区分独立配方。个性化选项另存于「个性化设置」工作表。</div>
+        <div class="excel-columns"><span>工作表 1：参数配置</span><span>工作表 2：个性化设置（启用时）</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 底栏 -->
+  <footer class="actionbar">
+    <div class="save-hint"><span class="save-dot"></span><span>有未保存的修改</span></div>
+    <div class="action-right"><button class="btn">取消修改</button><button class="btn btn-primary">保存配置</button></div>
+  </footer>
+</div>
+
+<script>
+// 眼科字段切换：隐藏/显示组件名称
+document.getElementById('eyeBtn').addEventListener('click',function(){
+  var on=document.getElementById('mainStack').classList.toggle('hide-group-names');
+  this.title=on?'显示组件名称':'隐藏组件名称';
+  this.setAttribute('aria-label',on?'显示组件名称':'隐藏组件名称');
+});
+// 步骤高亮切换
+document.querySelectorAll('.step').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.step').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');
+  });
+});
+// 杯型/温度选项切换
+document.querySelectorAll('.variant-card').forEach(function(card){
+  var opts=card.querySelectorAll('.variant-opt');
+  opts.forEach(function(o){o.addEventListener('click',function(){
+    opts.forEach(function(x){x.classList.remove('on')});o.classList.add('on');
+  })});
+});
+// 个性化选项切换
+document.querySelectorAll('.opt-row .opt').forEach(function(o){o.addEventListener('click',function(){
+  document.querySelectorAll('.opt-row .opt').forEach(function(x){x.classList.remove('on')});o.classList.add('on');
+})});
+</script>
+</body>
+</html>

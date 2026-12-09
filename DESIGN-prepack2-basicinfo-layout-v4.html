@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>现制商品 2.0 · 基本信息排版优化 · 方案 D（双选择框 / 点击即下拉）</title>
+<style>
+:root{
+  --brand:#3b5bdb;--brand-2:#2434C8;--brand-tint:#eef2ff;--brand-line:#c9d2ff;
+  --ink:#111827;--ink-2:#314158;--mut:#62748e;--faint:#90a1b9;
+  --line:#d9e1ec;--line-2:#edf1f6;--bg:#f6f8fc;--card:#fff;
+  --ok:#2f9e6e;--bad:#dc2626;
+  --r-lg:14px;--r:10px;--r-sm:8px;
+  --shadow:0 1px 2px #0f172a0d,0 8px 24px #0f172a0a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#eceff4;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+.page{max-width:1460px;margin:0 auto;padding:30px 28px 70px}
+
+.doch{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+.doch h1{font-size:26px;letter-spacing:-.3px;font-weight:800}
+.doch h1 em{font-style:normal;color:var(--brand)}
+.doch .sub{color:var(--mut);font-size:13px;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mut);font-weight:600}
+.chip.b{background:var(--brand-tint);border-color:var(--brand-line);color:var(--brand)}
+.chip.g{background:#e8f7f0;border-color:#bfe8d3;color:var(--ok)}
+
+.sec{margin-top:26px}
+.sech{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sech .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:800}
+.sech h2{font-size:17px;font-weight:800}
+.sech .note{font-size:12px;color:var(--faint);margin-left:auto}
+
+.intent{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.icd{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 1px #0f172a08}
+.icd .k{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:.4px;margin-bottom:7px}
+.icd h3{font-size:14px;font-weight:800;margin-bottom:6px}
+.icd p{font-size:12.5px;color:var(--mut);line-height:1.65}
+.icd .old{display:inline-block;margin-top:9px;font-size:11px;color:var(--bad);background:#fff1f2;border-radius:6px;padding:2px 7px;font-weight:600}
+
+.mock{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);position:relative}
+.bar{height:38px;background:#f8fafc;border-bottom:1px solid var(--line-2);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#e2e8f0;display:block}
+.bar .url{margin-left:10px;height:20px;border-radius:6px;background:#eef2f7;color:var(--faint);font-size:10.5px;display:flex;align-items:center;padding:0 10px}
+.viewport{display:grid;grid-template-columns:minmax(0,1fr) 740px;height:660px;background:#eef1f6}
+
+.listside{padding:22px 20px;min-width:0;overflow:hidden}
+.listside .crumb{font-size:11px;color:var(--faint);margin-bottom:8px}
+.listside h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.listside .lead{font-size:11.5px;color:var(--mut);margin-bottom:16px}
+.lst{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.lst .srch{height:34px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;padding:0 12px;gap:8px;color:var(--faint);font-size:11px}
+.lst .filters{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+.lst .filters span{height:24px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:11px;color:var(--mut);gap:16px}
+.lst .th,.lst .tr{display:grid;grid-template-columns:1fr 110px 80px;padding:9px 12px;font-size:11px;align-items:center;gap:8px}
+.lst .th{background:#f8fafc;color:var(--faint);font-weight:600;border-bottom:1px solid var(--line-2)}
+.lst .tr{border-bottom:1px solid #f1f4f8;color:var(--ink-2)}
+.lst .tr b{font-weight:600}
+.lst .tr small{color:var(--faint);margin-left:6px}
+
+.drawer{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;position:relative}
+.dhdr{padding:18px 24px 12px;border-bottom:1px solid var(--line-2)}
+.dhdr .lbl{font-size:11px;font-weight:600;color:var(--faint)}
+.dhdr .ttl{font-size:20px;font-weight:800;margin-top:4px;display:flex;align-items:center;justify-content:space-between}
+.dhdr .ttl .x{font-size:20px;color:var(--faint);font-weight:400}
+.dhdr .meta{font-size:11.5px;color:var(--mut);margin-top:4px}
+.tabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid var(--line-2)}
+.tabs span{font-size:13px;padding:12px 0;color:var(--mut);font-weight:600;position:relative}
+.tabs span.on{color:var(--brand)}
+.tabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--brand);border-radius:2px}
+.dbody{flex:1;min-height:0;overflow:auto;padding:20px 24px;background:#fff}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 1px #0f172a08}
+.card .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.card .ch h4{font-size:15px;font-weight:800}
+.card .ch p{font-size:11.5px;color:var(--faint);margin-top:4px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px 16px}
+.fld{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fld .lb{font-size:12px;color:var(--mut);font-weight:600}
+.fld .lb .opt{color:var(--faint);font-weight:400}
+.fld .lb .req{color:var(--bad)}
+.inp{height:42px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;display:flex;align-items:center;padding:0 14px;font-size:13px;color:var(--faint)}
+.price{display:flex;align-items:center;gap:10px;width:100%}
+.price .inp{flex:1;min-width:0;color:var(--ink)}
+.price .unit{font-size:13px;color:var(--ink-2);flex:none}
+.imgrow{display:flex;gap:12px;align-items:center}
+.thumb{width:96px;height:96px;border-radius:var(--r-sm);border:1px solid var(--line);background:linear-gradient(160deg,#f3f5f9,#e7ebf2);position:relative;overflow:hidden;flex:none}
+.thumb .cup{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:38px;height:56px;border-radius:5px 5px 13px 13px;background:linear-gradient(#fff8,#ffffff55),linear-gradient(#7b4a24,#3a2010);border:2px solid #fff9;box-shadow:0 4px 10px #0003}
+.thumb .del{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center}
+.imgrow .hint{font-size:11.5px;color:var(--faint);line-height:1.6}
+
+/* ===== v4 双选择框 ===== */
+.sel-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tagx{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 10px;border-radius:999px;background:var(--brand-tint);color:var(--brand);font-size:12px;font-weight:600}
+.tagx .rm{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:12px;line-height:1;color:var(--brand)}
+.acts{display:flex;gap:16px;margin-top:9px}
+.acts button{border:0;background:none;color:var(--brand);font-size:12px;font-weight:700;cursor:pointer;padding:0}
+.acts button.muted{color:var(--mut)}
+
+.dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;margin-top:10px}
+.selwrap{position:relative;min-width:0}
+.selbox{min-height:42px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;padding:7px 34px 7px 11px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.selbox:hover{border-color:#b9c6dd}
+.selbox.open{border-color:var(--brand);box-shadow:0 0 0 3px #3b5bdb1a}
+.selbox .stxt{display:inline-flex;align-items:center;height:26px;padding:0 8px;border-radius:6px;background:#f4f6fb;color:var(--ink-2);font-size:12px;font-weight:600}
+.selcaret{position:absolute;right:14px;top:16px;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);pointer-events:none;transition:transform .15s}
+.selwrap.open .selcaret{transform:rotate(-135deg);top:19px}
+
+.selpop{position:absolute;left:0;top:calc(100% + 6px);width:100%;min-width:200px;z-index:30;background:#fff;border:1px solid var(--brand-line);border-radius:var(--r);box-shadow:0 16px 38px #1e2a4a26;overflow:hidden}
+.selpop.brand{min-width:170px}
+.selpop.model{min-width:230px}
+.selpop .sopt{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;font-size:12.5px;color:var(--ink-2);cursor:pointer;border-bottom:1px solid var(--line-2)}
+.selpop .sopt:last-child{border-bottom:0}
+.selpop .sopt:hover{background:#f8fafc}
+.selpop .sopt.on{background:var(--brand-tint);color:var(--brand);font-weight:700}
+.selpop .tick{width:14px;flex:none;font-size:12px;color:var(--brand)}
+.selpop .cbx{width:15px;height:15px;border:1.5px solid #bfcadb;border-radius:4px;display:grid;place-items:center;font-size:10px;color:#fff;flex:none}
+.selpop .cbx.on{background:var(--brand);border-color:var(--brand)}
+.selpop .sopt .tail{margin-left:auto;color:var(--faint);font-size:11px}
+
+.dfoot{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--line-2);background:#fff}
+.status{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
+.sw{width:34px;height:19px;border-radius:999px;background:var(--brand);position:relative}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff}
+.st{font-size:11px;color:var(--ok);background:#e8f7f0;padding:2px 8px;border-radius:6px;font-weight:600}
+.footbtns{display:flex;gap:10px}
+.btn{height:36px;padding:0 18px;border-radius:var(--r-sm);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.btn.ghost{border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.btn.pri{border:1px solid var(--brand);background:var(--brand);color:#fff}
+
+.callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.co{background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:var(--r-sm);padding:12px 14px}
+.co b{font-size:12.5px;display:block;margin-bottom:4px}
+.co span{font-size:11.5px;color:var(--mut);line-height:1.6}
+
+/* 两框细节对照 */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cbox{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:16px}
+.cbox.hl{border-color:var(--brand-line);box-shadow:0 0 0 3px #3b5bdb10}
+.cbox .ct{font-size:12px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.cbox .ct .pill{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700;background:var(--brand-tint);color:var(--brand)}
+.demo{position:relative;border:1px dashed var(--line);border-radius:var(--r-sm);padding:12px;background:#fcfdff;min-height:216px}
+.demo .dlb{font-size:11px;color:var(--mut);font-weight:600;margin-bottom:7px}
+.demo .dbox{min-height:42px;border:1px solid var(--brand);border-radius:8px;background:#fff;padding:7px 34px 7px 11px;display:flex;align-items:center;gap:6px;box-shadow:0 0 0 3px #3b5bdb1a;position:relative}
+.demo .dbox .stxt{height:26px}
+.demo .dbox .dcaret{position:absolute;right:14px;top:13px;width:7px;height:7px;border-right:1.6px solid var(--brand);border-bottom:1.6px solid var(--brand);transform:rotate(-135deg)}
+.demo .dpop{position:absolute;left:12px;right:12px;top:88px;background:#fff;border:1px solid var(--brand-line);border-radius:9px;box-shadow:0 12px 28px #1e2a4a1f;overflow:hidden;z-index:3}
+.demo .dpop .o{display:flex;align-items:center;gap:9px;height:34px;padding:0 11px;font-size:11.5px;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
+.demo .dpop .o:last-child{border-bottom:0}
+.demo .dpop .o.on{background:var(--brand-tint);color:var(--brand);font-weight:700}
+.demo .dpop .o .cbx{width:14px;height:14px;font-size:9px}
+.demo .note{font-size:11px;color:var(--mut);line-height:1.7;margin-top:10px}
+.demo .note b{color:var(--ink)}
+
+.toks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tk{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tk h5{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:9px}
+.tk .row{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;color:var(--ink-2)}
+.tk .row b{color:var(--brand);font-weight:700}
+.con{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.con table{width:100%;border-collapse:collapse;font-size:12px}
+.con th,.con td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+.con th{background:#f8fafc;color:var(--mut);font-size:11px;font-weight:700}
+.con td:first-child{font-weight:700;color:var(--ink-2)}
+.con .yes{color:var(--ok);font-weight:700}
+.con tr:last-child td{border-bottom:0}
+.foot{text-align:center;color:var(--faint);font-size:11.5px;margin-top:32px}
+
+/* preview-only for compare iframe */
+body.preview-only{background:#fff}
+body.preview-only .page{max-width:none;padding:12px}
+body.preview-only .doch,
+body.preview-only .foot,
+body.preview-only .sec:not(.sec-preview){display:none!important}
+body.preview-only .sec.sec-preview{display:block!important;margin-top:0}
+body.preview-only .sech,body.preview-only .callouts{display:none}
+body.preview-only .viewport{grid-template-columns:1fr;height:640px}
+body.preview-only .listside{display:none}
+body.preview-only .drawer{border-left:0}
+body.preview-only .grid2{grid-template-columns:1fr 1fr!important}
+body.preview-only .dual{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important}
+@media(max-width:1100px){.intent,.callouts{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}.toks{grid-template-columns:repeat(2,1fr)}.viewport{grid-template-columns:1fr}.listside{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doch">
+    <div>
+      <h1>基本信息排版优化 · <em>方案 D</em>　双选择框 / 点击即下拉</h1>
+      <div class="sub">品牌、机型各自成框，点击框直接下拉 · 严格保持原有全部文字与功能，零新增文案 · 未改动代码</div>
+    </div>
+    <div class="chips">
+      <span class="chip b">方案 D · v4</span>
+      <span class="chip g">零新增文字</span>
+      <span class="chip">2026-12-09</span>
+      <span class="chip">仅设计</span>
+    </div>
+  </div>
+
+  <!-- 1 定位 -->
+  <section class="sec">
+    <div class="sech"><span class="no">1</span><h2>设计定位 · 双框各管各的</h2><span class="note">与 B / C 版的差异：拆成一个触发框为两个选择框</span></div>
+    <div class="intent">
+      <div class="icd"><div class="k">TWO SELECTS</div><h3>品牌框 + 机型框，并排独立</h3>
+        <p>原来「一个触发框 + 双栏浮层」拆成两个真正的选择框：左框管品牌，右框管机型。两个框都是标准控件外观，一眼可点。</p>
+        <span class="old">原版：单一文字链接触发，控件感弱</span>
+      </div>
+      <div class="icd"><div class="k">CLICK TO OPEN</div><h3>点击框直接下拉</h3>
+        <p>点品牌框出「技诺 / 富士」；点机型框出「全选 / JL320 / FVM-C130N」。下拉绝对定位在框正下方，不推动下方任何字段。</p>
+        <span class="old">原版：内联撑开，字段被推 250px</span>
+      </div>
+      <div class="icd"><div class="k">CONTENT</div><h3>一个字都没动</h3>
+        <p>两个框的标签、已选 tag、「选择品牌和型号 / 清空」以及所有选项文字，全部沿用原有内容；只把展开方式改成两框各自下拉。</p>
+        <span class="old">不新增 placeholder / 提示 / 计数</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 整页预览 -->
+  <section class="sec sec-preview">
+    <div class="sech"><span class="no">2</span><h2>整页预览 · 品牌框下拉展开态</h2><span class="note">1440 × 900 · 右侧抽屉 740px</span></div>
+    <div class="mock">
+      <div class="bar"><i></i><i></i><i></i><span class="url">nicodemo.up.railway.app · #/catalog/prepack2</span></div>
+      <div class="viewport">
+        <div class="listside">
+          <div class="crumb">商品 / 现制商品</div>
+          <h3>现制商品 2.0</h3>
+          <div class="lead">按已选机器型号分别编辑配方。保存只留在当前页面，不写入已开放的现制商品。</div>
+          <div class="lst">
+            <div class="srch">⌕　输入商品名称搜索</div>
+            <div class="filters"><span>机器 ▾</span><span>租户 ▾</span></div>
+            <div class="th"><span>商品名称</span><span>分类</span><span>适用杯型</span></div>
+            <div class="tr"><span><b>冰美式</b><small>RCP-045</small></span><span>咖啡</span><span>标准杯</span></div>
+            <div class="tr"><span><b>抹茶咖啡</b><small>RCP-053</small></span><span>咖啡</span><span>标准杯</span></div>
+            <div class="tr"><span><b>热美式</b><small>RCP-052</small></span><span>咖啡</span><span>标准杯</span></div>
+            <div class="tr"><span><b>摩卡</b><small>RCP-051</small></span><span>咖啡</span><span>标准杯</span></div>
+            <div class="tr"><span><b>抹茶拿铁</b><small>RCP-050</small></span><span>咖啡</span><span>标准杯</span></div>
+            <div class="tr"><span><b>意式浓缩咖啡</b><small>RCP-049</small></span><span>咖啡</span><span>标准杯</span></div>
+          </div>
+        </div>
+
+        <div class="drawer">
+          <div class="dhdr">
+            <div class="lbl">现制商品详情</div>
+            <div class="ttl">冰美式 <span class="x">×</span></div>
+            <div class="meta">咖啡 · RCP-045</div>
+          </div>
+          <div class="tabs"><span class="on">基本信息</span><span>制作流程</span></div>
+          <div class="dbody">
+            <div class="card">
+              <div class="ch"><div><h4>基本信息</h4><p>用于识别配方并关联可执行的设备</p></div></div>
+              <div class="grid2">
+                <div class="fld" style="grid-column:1/-1">
+                  <div class="lb">适用机器 <span class="opt">（可选）</span></div>
+                  <div class="sel-tags">
+                    <span class="tagx">技诺 · JL320 <span class="rm">×</span></span>
+                    <span class="tagx">富士 · FVM-C130N <span class="rm">×</span></span>
+                  </div>
+                  <div class="acts"><button>选择品牌和型号</button><button class="muted">清空</button></div>
+
+                  <div class="dual">
+                    <div class="selwrap open" id="brandWrap">
+                      <div class="selbox open" id="brandBox"><span class="stxt">技诺</span></div>
+                      <span class="selcaret"></span>
+                      <div class="selpop brand" id="brandPop">
+                        <div class="sopt on"><span class="tick">✓</span>技诺</div>
+                        <div class="sopt"><span class="tick"></span>富士</div>
+                      </div>
+                    </div>
+                    <div class="selwrap" id="modelWrap">
+                      <div class="selbox" id="modelBox"><span class="stxt">JL320</span><span class="stxt">FVM-C130N</span></div>
+                      <span class="selcaret"></span>
+                      <div class="selpop model" id="modelPop" style="display:none">
+                        <div class="sopt"><span class="cbx"></span>全选</div>
+                        <div class="sopt on"><span class="cbx on">✓</span>JL320</div>
+                        <div class="sopt on"><span class="cbx on">✓</span>FVM-C130N</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fld"><div class="lb">商品名称 <span class="req">*</span></div><div class="inp"></div></div>
+                <div class="fld"><div class="lb">商品编码 <span class="req">*</span></div><div class="inp"></div></div>
+                <div class="fld"><div class="lb">价格</div><div class="price"><div class="inp"></div><span class="unit">CNY</span></div></div>
+                <div class="fld" style="grid-column:1/-1">
+                  <div class="lb">商品图片</div>
+                  <div class="imgrow"><div class="thumb"><div class="cup"></div><span class="del">×</span></div><div class="hint">JPG、PNG、WEBP，建议 512 × 512 px，最大 5MB</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="dfoot">
+            <div class="status"><span>商品状态</span><span class="sw"></span><span class="st">启用</span></div>
+            <div class="footbtns"><button class="btn ghost">取消</button><button class="btn pri">下一步</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callouts">
+      <div class="co"><b>① 两个框并排，各管各的</b><span>左框只放品牌、右框只放机型；宽度按 1 : 1.35 分配，机型多选也不需要挤。</span></div>
+      <div class="co"><b>② 点击框直接下拉</b><span>下拉落在框正下方、绝对定位；品牌展开时下方「商品名称」仍可见，字段不被推动。</span></div>
+      <div class="co"><b>③ 文字选项零改动</b><span>两个下拉里只有「技诺 / 富士」与「全选 / JL320 / FVM-C130N」，没有任何新增占位或提示。</span></div>
+    </div>
+  </section>
+
+  <!-- 3 两个下拉细节 -->
+  <section class="sec">
+    <div class="sech"><span class="no">3</span><h2>两个选择框 · 展开态细节</h2><span class="note">点哪个框，就出哪个框的下拉</span></div>
+    <div class="cmp">
+      <div class="cbox hl">
+        <div class="ct"><span class="pill">品牌框</span>点击后下拉 · 技诺 / 富士</div>
+        <div class="demo">
+          <div class="dlb">适用机器（可选）</div>
+          <div class="dbox"><span class="stxt">技诺</span><span class="dcaret"></span></div>
+          <div class="dpop">
+            <div class="o on"><span class="tick">✓</span>技诺</div>
+            <div class="o"><span class="tick"></span>富士</div>
+          </div>
+        </div>
+        <div class="note"><b>说明：</b>品牌框单选切换；原「技诺 / 富士」两个选项原样保留，选中项沿用主色高亮，不新增任何文字。</div>
+      </div>
+      <div class="cbox hl">
+        <div class="ct"><span class="pill">机型框</span>点击后下拉 · 全选 / JL320 / FVM-C130N</div>
+        <div class="demo">
+          <div class="dlb">适用机器（可选）</div>
+          <div class="dbox"><span class="stxt">JL320</span><span class="stxt">FVM-C130N</span><span class="dcaret"></span></div>
+          <div class="dpop">
+            <div class="o"><span class="cbx"></span>全选</div>
+            <div class="o on"><span class="cbx on">✓</span>JL320</div>
+            <div class="o on"><span class="cbx on">✓</span>FVM-C130N</div>
+          </div>
+        </div>
+        <div class="note"><b>说明：</b>机型框保留全选与多选；选项文字与顺序完全不变，仅从原来的双栏浮层改到独立框的下拉里。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 tokens -->
+  <section class="sec">
+    <div class="sech"><span class="no">4</span><h2>排版规范</h2><span class="note">沿用现有色板，不引入新配色</span></div>
+    <div class="toks">
+      <div class="tk"><h5>间距</h5>
+        <div class="row"><span>抽屉内边距</span><b>20 / 24px</b></div>
+        <div class="row"><span>卡片内边距</span><b>18px</b></div>
+        <div class="row"><span>字段行距</span><b>15px</b></div>
+        <div class="row"><span>标签→控件</span><b>7px</b></div>
+        <div class="row"><span>下拉偏移</span><b>6px</b></div>
+      </div>
+      <div class="tk"><h5>尺寸</h5>
+        <div class="row"><span>抽屉宽度</span><b>740px</b></div>
+        <div class="row"><span>选择框高度</span><b>42px</b></div>
+        <div class="row"><span>品牌 : 机型</span><b>1 : 1.35</b></div>
+        <div class="row"><span>下拉项高度</span><b>38px</b></div>
+        <div class="row"><span>tag 高度</span><b>26px</b></div>
+      </div>
+      <div class="tk"><h5>字号</h5>
+        <div class="row"><span>字段标签</span><b>12px / 600</b></div>
+        <div class="row"><span>输入文字</span><b>13–14px</b></div>
+        <div class="row"><span>框内选项</span><b>12px / 600</b></div>
+        <div class="row"><span>下拉项</span><b>12.5px</b></div>
+        <div class="row"><span>卡片标题</span><b>15px / 700</b></div>
+      </div>
+      <div class="tk"><h5>颜色</h5>
+        <div class="row"><span>主色 / 选中</span><b>#3B5BDB</b></div>
+        <div class="row"><span>选中底</span><b>#EEF2FF</b></div>
+        <div class="row"><span>下拉描边</span><b>#C9D2FF</b></div>
+        <div class="row"><span>常规描边</span><b>#D9E1EC</b></div>
+        <div class="row"><span>次要文字</span><b>#62748E</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 consistency -->
+  <section class="sec">
+    <div class="sech"><span class="no">5</span><h2>文字与功能 · 零变更校验</h2><span class="note">本方案为纯排版调整</span></div>
+    <div class="con">
+      <table>
+        <thead><tr><th style="width:26%">项目</th><th>处理方式</th><th style="width:15%">结果</th></tr></thead>
+        <tbody>
+          <tr><td>页面文字</td><td>标题、描述、字段名、必填标记、提示语、按钮文字、型号名，全部原样保留</td><td class="yes">✓ 零增删改</td></tr>
+          <tr><td>「选择品牌和型号 / 清空」</td><td>文字、位置、功能均不变，仍在两个选择框上方</td><td class="yes">✓ 保留</td></tr>
+          <tr><td>已选 tag 与移除</td><td>「技诺 · JL320 ×」「富士 · FVM-C130N ×」及各自 × 移除能力保留</td><td class="yes">✓ 保留</td></tr>
+          <tr><td>品牌选项</td><td>「技诺 / 富士」两个选项原样保留，改到品牌框下拉里单选切换</td><td class="yes">✓ 保留</td></tr>
+          <tr><td>机型选项</td><td>「全选 / JL320 / FVM-C130N」原样保留，改到机型框下拉里多选</td><td class="yes">✓ 保留</td></tr>
+          <tr><td>其余字段与页脚</td><td>商品名称 / 编码 / 价格 / 图片 / 状态开关 / 取消 / 下一步不变</td><td class="yes">✓ 保留</td></tr>
+          <tr><td>唯一变化</td><td>展开形态：单一触发框 + 双栏浮层 → 品牌 / 机型两个选择框各自下拉；价格框宽度、图片提示位置、间距节奏</td><td class="yes">仅排版</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="foot">方案 D · 供确认后再进入开发　|　确认后仅调整 CSS 定位与 DOM 包裹结构，字段与文案不动</div>
+</div>
+<script>
+(function(){
+  function apply(){
+    if(location.search.indexOf('view=preview')<0 && location.hash.indexOf('preview')<0) return;
+    if(!document.body.classList.contains('preview-only')){
+      document.body.classList.add('preview-only');
+      document.querySelectorAll('.doch,.foot,.sec:not(.sec-preview)').forEach(function(e){e.remove()});
+    }
+    var closed=location.hash.indexOf('closed')>=0;
+    var bw=document.getElementById('brandWrap'), bb=document.getElementById('brandBox'), bp=document.getElementById('brandPop');
+    if(bw)bw.classList.toggle('open',!closed);
+    if(bb)bb.classList.toggle('open',!closed);
+    if(bp)bp.style.display=closed?'none':'';
+    var mw=document.getElementById('modelWrap'), mb=document.getElementById('modelBox'), mp=document.getElementById('modelPop');
+    if(mw)mw.classList.remove('open');
+    if(mb)mb.classList.remove('open');
+    if(mp)mp.style.display='none';
+    window.scrollTo(0,0);
+  }
+  apply();
+  window.addEventListener('hashchange',apply);
+})();
+</script>
+</body>
+</html>

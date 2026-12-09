@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组件参数分组布局 · 设计稿</title>
+<style>
+:root{
+  --brand:#2434C8;--brand-tint:#EEF1FF;--brand-line:#D5DBFF;
+  --ink:#0B102F;--ink-2:#697095;--line:#E6E8F0;--bg:#F6F7FB;--card:#FFFFFF;
+  --r-card:16px;--r-ctl:12px;--r-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 40px}
+.g{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+  padding:18px 20px;margin-bottom:14px;
+}
+.gt{display:inline-flex;align-items:center;height:24px;padding:0 9px;margin-bottom:14px;
+  border-radius:8px;background:var(--brand-tint);color:var(--brand);
+  font-size:12px;font-weight:700;letter-spacing:.2px;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px}
+.pf{min-width:0}
+.pl{
+  min-height:32px;margin-bottom:6px;color:var(--ink-2);
+  font-size:12px;line-height:1.35;font-weight:600;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  word-break:break-word;
+}
+.pb{height:34px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
+@media(max-width:680px){
+  .wrap{padding:14px 10px 30px}
+  .g{padding:14px 12px;border-radius:var(--r-ctl)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+var G=[
+  ["组件1",[1,2,3,4,5,6]],
+  ["组件2",[1,2,3,4,5,6,1,2,3,4,2,3,4,2,3,4]],
+  ["组件3",[1,2,3,4,5,6,1,2,3,4,2,3,4,2,3,4]],
+  ["组件4",[1,2,3,4,5,6]],
+  ["组件5",[1,2,3,4,5,6]]
+];
+document.getElementById("wrap").innerHTML=G.map(function(g){
+  return '<section class="g"><span class="gt">'+g[0]+'</span><div class="grid">'+
+    g[1].map(function(n){return '<div class="pf"><div class="pl">参数'+n+'</div><div class="pb"></div></div>';}).join('')+
+    '</div></section>';
+}).join('');
+</script>
+</body>
+</html>
