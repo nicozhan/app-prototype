@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VendSolution · 导入模板流程演示</title>
+<style>
+  :root{
+    --ds-bg:#F1F1F1; --ds-surface:#FFFFFF; --ds-surface-2:#F7F7F7; --ds-surface-sel:#EEF2FF;
+    --ds-border:#E3E3E3; --ds-border-input:#8A8A8A; --ds-border-hover:#616161;
+    --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A; --ds-text-disabled:#B5B5B5;
+    --ds-brand:#3b5bdb; --ds-brand-hover:#2f4ab8; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+    --ds-focus:0 0 0 2px #fff,0 0 0 4px rgba(59,91,219,.4);
+    --ds-success-bg:#E8F5F0; --ds-success-text:#014B40; --ds-success:#047B5D;
+    --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+    --ds-critical-bg:#FEE8EB; --ds-critical-text:#8E0B21;
+    --r-xs:4px; --r-sm:8px; --r-lg:12px; --r-pill:999px;
+    --sh-card:0 1px 0 rgba(26,26,26,.05);
+    --sh-pop:0 4px 16px rgba(26,26,26,.14);
+    --sh-modal:0 20px 60px rgba(0,0,0,.28);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    --nav-w:212px; --sub-w:196px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--ds-bg);color:var(--ds-text);font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:none;box-shadow:var(--ds-focus)}
+  button{font-family:inherit}
+  .app{display:grid;grid-template-columns:var(--nav-w) var(--sub-w) minmax(0,1fr);min-height:100vh}
+
+  .nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--ds-surface);border-right:1px solid var(--ds-border);padding:14px 10px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:0 8px 14px;border-bottom:1px solid var(--ds-border)}
+  .brand .logo{width:22px;height:22px;border-radius:5px;background:var(--ds-brand);color:#fff;display:grid;place-items:center;font-size:12px}
+  .nav-sec{font-size:11px;color:var(--ds-text-3);letter-spacing:.04em;padding:16px 10px 6px}
+  .nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:var(--r-sm);color:var(--ds-text-2);font-size:13px;margin-bottom:1px;cursor:pointer}
+  .nav-item .ic{width:17px;height:17px;display:grid;place-items:center;color:var(--ds-text-3);font-size:12px}
+  .nav-item.active,.nav-item:hover{background:var(--ds-brand-bg);color:var(--ds-brand)}
+  .nav-item.active .ic{color:var(--ds-brand)}
+  .nav-children{display:flex;flex-direction:column;padding:2px 0 4px 20px}
+  .nav-child{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:6px 10px;border:0;background:none;border-radius:var(--r-sm);color:var(--ds-text-2);font-size:12.5px;cursor:pointer}
+  .nav-child .dot{width:5px;height:5px;border-radius:50%;background:var(--ds-text-3)}
+  .nav-child.active{background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:600}
+  .nav-child.active .dot{background:var(--ds-brand)}
+
+  .subnav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--ds-surface);border-right:1px solid var(--ds-border);padding:16px 0 14px}
+  .subnav-hd{font-size:12px;font-weight:600;padding:0 12px 4px 16px}
+  .subnav-sub{font-size:11px;color:var(--ds-text-3);padding:0 16px 12px}
+  .sub-item{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 8px 1px;padding:7px 9px;border-radius:var(--r-sm);color:var(--ds-text-2);font-size:12.5px;cursor:pointer;border-left:2px solid transparent}
+  .sub-item.active{background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:600;border-left-color:var(--ds-brand)}
+
+  .main{display:flex;flex-direction:column;min-width:0}
+  .topbar{height:54px;flex:0 0 54px;position:sticky;top:0;z-index:20;background:var(--ds-surface);border-bottom:1px solid var(--ds-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:14px}
+  .crumbs{color:var(--ds-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crumbs b{color:var(--ds-text);font-weight:600}
+  .top-right{display:flex;align-items:center;gap:12px;color:var(--ds-text-2);font-size:12px}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--ds-brand-bg);color:var(--ds-brand);display:grid;place-items:center;font-weight:600;font-size:12px}
+  .content{flex:1;padding:24px;max-width:1520px;width:100%}
+  .page-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .page-hd h1{font-size:20px;font-weight:600;line-height:28px}
+  .page-hd .count{color:var(--ds-text-3);font-size:12.5px}
+  .toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .search{height:36px;width:260px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:0 11px;background:var(--ds-surface);font-size:13px;color:var(--ds-text)}
+  .toolbar .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--ds-border-input);background:var(--ds-surface);box-shadow:var(--sh-card);font-size:13px;line-height:20px;font-weight:600;color:var(--ds-text);white-space:nowrap;cursor:pointer}
+  .btn:hover{background:var(--ds-surface-2);border-color:var(--ds-border-hover)}
+  .btn.accent{background:var(--ds-brand);color:#fff;border-color:var(--ds-brand)}
+  .btn.accent:hover{background:var(--ds-brand-hover);border-color:var(--ds-brand-hover)}
+  .btn.sm{height:30px;padding:0 10px;font-size:12px;font-weight:400}
+
+  .card{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-card);overflow:hidden}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  th{height:38px;color:var(--ds-text-2);font-size:12px;font-weight:600;background:var(--ds-surface-2);text-align:left;padding:0 14px;border-bottom:1px solid var(--ds-border)}
+  td{height:52px;padding:0 14px;border-bottom:1px solid var(--ds-border);font-size:13px;color:var(--ds-text)}
+  tbody tr:last-child td{border-bottom:0}
+  .badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:11.5px}
+  .badge.ok{background:var(--ds-success-bg);color:var(--ds-success-text)}
+  .badge.off{background:var(--ds-neutral-bg);color:var(--ds-text-2)}
+  .dim{color:var(--ds-text-3)}
+  .tbl-ft{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:var(--ds-text-2);font-size:12.5px;border-top:1px solid var(--ds-border)}
+
+  .mask{position:fixed;inset:0;background:rgba(26,26,26,.45);z-index:60;display:none}
+  .mask.on{display:block}
+  .modal{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;max-width:calc(100vw - 32px);max-height:86vh;background:var(--ds-surface);border-radius:12px;box-shadow:var(--sh-modal);display:none;flex-direction:column;overflow:hidden}
+  .modal.on{display:flex}
+  .modal.slim{width:440px}
+  .modal-hd{display:flex;align-items:center;gap:10px;padding:17px 20px;border-bottom:1px solid var(--ds-border)}
+  .modal-hd h3{font-size:15px;font-weight:600}
+  .modal-hd .x{margin-left:auto;border:0;background:none;color:var(--ds-text-3);font-size:20px;line-height:1;cursor:pointer}
+  .modal-bd{padding:20px;overflow-y:auto}
+  .modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--ds-border)}
+  .cmp{display:grid;grid-template-columns:1fr 32px 1fr;align-items:center;gap:8px}
+  .cmp-col{border:1px solid var(--ds-border);border-radius:var(--r-lg);padding:16px;background:var(--ds-surface-2)}
+  .cmp-col.next{background:var(--ds-brand-bg);border-color:var(--ds-brand-border)}
+  .cmp-k{font-size:11.5px;color:var(--ds-text-3);margin-bottom:8px}
+  .cmp-col.next .cmp-k{color:var(--ds-brand)}
+  .cmp-line{display:flex;align-items:baseline;gap:8px;height:34px}
+  .cmp-line b{font-size:24px;font-weight:600;line-height:34px}
+  .cmp-line span{font-size:12px;color:var(--ds-text-2)}
+  .cmp-arrow{text-align:center;color:var(--ds-text-3);font-size:18px}
+  .warn{display:flex;align-items:center;gap:8px;margin-top:16px;padding:10px 12px;border-radius:var(--r-sm);background:var(--ds-caution-bg);color:var(--ds-caution-text);font-size:12.5px}
+  .warn svg{flex:0 0 auto}
+  .progress{height:8px;border-radius:99px;background:var(--ds-surface-2);overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--ds-brand);transition:width .18s linear}
+  .pct{text-align:right;font-size:12px;color:var(--ds-text-2);margin-top:8px}
+  .spin{width:18px;height:18px;border:2px solid var(--ds-brand-border);border-top-color:var(--ds-brand);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .okdot{width:26px;height:26px;border-radius:50%;background:var(--ds-success-bg);display:grid;place-items:center;flex:0 0 auto}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .metric{border:1px solid var(--ds-border);border-radius:var(--r-lg);padding:16px;background:var(--ds-surface-2)}
+  .metric b{display:block;font-size:28px;font-weight:600;line-height:36px}
+  .metric span{font-size:12px;color:var(--ds-text-2)}
+  @media (max-width:1080px){.app{grid-template-columns:var(--nav-w) minmax(0,1fr)}.subnav{display:none}.search{width:180px}}
+  @media (max-width:720px){.app{grid-template-columns:minmax(0,1fr)}.nav{display:none}.content{padding:16px}.search{width:100%}.toolbar{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand"><span class="logo">V</span><span>VendSolution</span></div>
+    <div class="nav-sec">工作台</div>
+    <button class="nav-item"><span class="ic">◇</span>数据看板</button>
+    <button class="nav-item"><span class="ic">▦</span>租户管理</button>
+    <button class="nav-item active"><span class="ic">▣</span>商品</button>
+    <div class="nav-children">
+      <button class="nav-child active"><span class="dot"></span>商品列表</button>
+      <button class="nav-child"><span class="dot"></span>料仓商品</button>
+      <button class="nav-child"><span class="dot"></span>商品模板</button>
+      <button class="nav-child"><span class="dot"></span>现制商品</button>
+    </div>
+    <button class="nav-item"><span class="ic">◈</span>品牌组件</button>
+    <button class="nav-item"><span class="ic">▤</span>机器</button>
+    <button class="nav-item"><span class="ic">▥</span>订单</button>
+    <button class="nav-item"><span class="ic">◐</span>支付管理</button>
+    <button class="nav-item"><span class="ic">▧</span>报表与分析</button>
+    <button class="nav-item"><span class="ic">◎</span>订阅与计费</button>
+    <button class="nav-item"><span class="ic">⚙</span>系统设置</button>
+  </aside>
+
+  <aside class="subnav">
+    <div class="subnav-hd">商品</div>
+    <div class="subnav-sub">商品与料仓</div>
+    <div class="sub-item active"><span>商品列表</span></div>
+    <div class="sub-item"><span>料仓商品</span></div>
+    <div class="sub-item"><span>商品模板</span></div>
+    <div class="sub-item"><span>现制商品</span></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">商品 / <b>商品列表</b></div>
+      <div class="top-right">
+        <button class="btn sm" id="resetDemo">重新演示</button>
+        <span class="avatar">NS</span>
+      </div>
+    </header>
+    <main class="content">
+      <div class="page-hd"><h1>商品</h1><span class="count" id="count">共 18 个商品 · 4 个分组 · 6 种标签</span></div>
+      <div class="toolbar">
+        <input class="search" placeholder="搜索商品" />
+        <button class="btn">筛选</button>
+        <div class="spacer"></div>
+        <button class="btn">新建商品</button>
+        <button class="btn accent" id="importBtn">导入模板</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th style="width:38px"></th><th>商品</th><th style="width:92px">状态</th><th style="width:88px">库存</th><th style="width:110px">分组</th><th style="width:110px">标签</th><th style="width:110px">供应商</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="tbl-ft"><span id="footCount">18 个商品</span><span>1 / 1</span></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+
+<script>
+(function(){
+  var mask=document.getElementById('mask');
+  var modal=document.getElementById('modal');
+  var rows=document.getElementById('rows');
+  var count=document.getElementById('count');
+  var footCount=document.getElementById('footCount');
+  var timer=null;
+  var state={cur:{p:18,g:4,t:6},tpl:{p:24,g:5,t:9}};
+
+  var before=[
+    ['美式咖啡','ok','启用','128','热饮','饮品','自有'],
+    ['拿铁','ok','启用','96','热饮','饮品','自有'],
+    ['蓝莓贝果','ok','启用','42','烘焙','糕点','供应商 A'],
+    ['矿泉水','off','停用','0','冷饮','饮料','供应商 B'],
+    ['抹茶拿铁','ok','启用','71','热饮','饮品','自有']
+  ];
+  var after=[
+    ['美式咖啡','ok','启用','128','咖啡','热饮','自有'],
+    ['燕麦拿铁','ok','启用','84','咖啡','热饮','自有'],
+    ['芝士可颂','ok','启用','56','烘焙','糕点','供应商 A'],
+    ['冷萃咖啡','ok','启用','39','咖啡','冷饮','自有']
+  ];
+
+  function paintRows(list){
+    rows.innerHTML=list.map(function(r){
+      return '<tr><td><input type="checkbox"></td><td>'+r[0]+'</td><td><span class="badge '+r[1]+'">'+r[2]+'</span></td><td class="'+(r[3]==='0'?'dim':'')+'">'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td></tr>';
+    }).join('');
+  }
+
+  function openModal(html,slim){
+    modal.className='modal on'+(slim?' slim':'');
+    modal.innerHTML=html;
+    mask.className='mask on';
+  }
+  function closeModal(){
+    modal.className='modal';
+    mask.className='mask';
+    modal.innerHTML='';
+  }
+
+  function confirmView(){
+    clearInterval(timer);
+    state.cur={p:18,g:4,t:6};
+    paintRows(before);
+    count.textContent='共 18 个商品 · 4 个分组 · 6 种标签';
+    footCount.textContent='18 个商品';
+    openModal(
+      '<div class="modal-hd"><h3>导入「连锁咖啡标准模板」</h3><button class="x" id="xConfirm" aria-label="取消">×</button></div>'+
+      '<div class="modal-bd">'+
+        '<div class="cmp">'+
+          '<div class="cmp-col"><div class="cmp-k">当前</div><div class="cmp-line"><b>18</b><span>商品</span></div><div class="cmp-line"><b>4</b><span>分组</span></div><div class="cmp-line"><b>6</b><span>标签</span></div></div>'+
+          '<div class="cmp-arrow">→</div>'+
+          '<div class="cmp-col next"><div class="cmp-k">模板</div><div class="cmp-line"><b>24</b><span>商品</span></div><div class="cmp-line"><b>5</b><span>分组</span></div><div class="cmp-line"><b>9</b><span>标签</span></div></div>'+
+        '</div>'+
+        '<div class="warn"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M10 2 1.5 17h17L10 2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v5M10 14.5v.5" stroke="currentColor" stroke-width="1.5"/></svg>确认后当前商品、分组与标签将被清空并覆盖。</div>'+
+      '</div>'+
+      '<div class="modal-ft"><button class="btn" id="cancelConfirm">取消</button><button class="btn accent" id="goImport">确认导入</button></div>'
+    ,false);
+    document.getElementById('xConfirm').onclick=closeModal;
+    document.getElementById('cancelConfirm').onclick=closeModal;
+    document.getElementById('goImport').onclick=importView;
+  }
+
+  function importView(){
+    openModal(
+      '<div class="modal-hd"><span class="spin"></span><h3>导入中</h3></div>'+
+      '<div class="modal-bd"><div class="progress"><div class="progress-fill" id="pf"></div></div><div class="pct" id="pct">0%</div></div>'
+    ,true);
+    var p=0;
+    clearInterval(timer);
+    timer=setInterval(function(){
+      p=Math.min(100,p+8);
+      document.getElementById('pf').style.width=p+'%';
+      document.getElementById('pct').textContent=p+'%';
+      if(p===100){clearInterval(timer);setTimeout(doneView,320);}
+    },170);
+  }
+
+  function doneView(){
+    openModal(
+      '<div class="modal-hd"><span class="okdot"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M4 10l4 4 8-8" fill="none" stroke="var(--ds-success)" stroke-width="2"/></svg></span><h3>导入完成</h3></div>'+
+      '<div class="modal-bd"><div class="metrics"><div class="metric"><b>24</b><span>商品</span></div><div class="metric"><b>5</b><span>分组</span></div><div class="metric"><b>9</b><span>标签</span></div></div></div>'+
+      '<div class="modal-ft"><button class="btn accent" id="finishImport">完成</button></div>'
+    ,true);
+    document.getElementById('finishImport').onclick=finish;
+  }
+
+  function finish(){
+    clearInterval(timer);
+    closeModal();
+    state.cur={p:24,g:5,t:9};
+    paintRows(after);
+    count.textContent='共 24 个商品 · 5 个分组 · 9 种标签';
+    footCount.textContent='24 个商品';
+  }
+
+  document.getElementById('importBtn').onclick=confirmView;
+  document.getElementById('resetDemo').onclick=confirmView;
+  mask.onclick=function(){if(!document.querySelector('.spin'))closeModal();};
+  confirmView();
+})();
+</script>
+</body>
+</html>
