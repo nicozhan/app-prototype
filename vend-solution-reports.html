@@ -1203,8 +1203,8 @@ const SECTIONS={
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
     subs:[{id:'models',name:'品牌 & 型号'},{id:'components',name:'组件库'}]},
   /* Localization: English source (en-US), standalone from Chinese settings */
-  localization:{name:'Localization',sub:'Language Settings · Multilingual Content',foot:'Source language: English (en-US)<br />Translate into target locales',
-    subs:[{id:'lang',name:'Language Settings'},{id:'matrix',name:'Multilingual Content Matrix'}]}
+  localization:{name:'Localization',sub:'',foot:'',
+    subs:[{id:'lang',name:'Language'},{id:'matrix',name:'Content Matrix'}]}
 };
 
 /* ============================================================
@@ -4141,6 +4141,17 @@ const EL_FIELDS=(function(){
     id:g.id,name:elLabel(g.name),leaves:g.leaves.map(f=>({id:f.id,name:elLabel(f.name),rows:f.rows.map(row)}))
   }))}));
 })();
+/* English-source AI dictionary derived from MX_AI (Chinese source -> target locales) */
+const EL_AI=(function(){
+  const out={};
+  Object.keys(MX_AI).forEach(cn=>{
+    const m=MX_AI[cn], en=m['en-US'];
+    if(!en) return;
+    if(!out[en]) out[en]={};
+    elT().forEach(l=>{ if(m[l]) out[en][l]=m[l]; });
+  });
+  return out;
+})();
 const EL={field:'f-name',onlyMiss:false,filter:'c-goods',open:{'c-goods':true,'g-made':true},
   edit:null,aiPop:false,busy:false,addOpen:false,addPick:null,langEdit:null};
 const elFind=id=>{ for(const c of EL_FIELDS) for(const g of c.children) for(const f of g.leaves) if(f.id===id) return f; };
@@ -4187,7 +4198,7 @@ function elMatrix(){
     '<div class="mx2-pop" data-el-pop'+(EL.aiPop?'':' hidden')+'><div class="mx2-pop-t">Translation Scope</div>'+
     '<button class="opt" data-el-scope="page">This page only</button><button class="opt" data-el-scope="all">All fields</button>'+
     '<div class="f"><button data-el-popclose>Cancel</button></div></div></span>';
-  return '<div class="page mx2-page el-matrix"><div class="page-hd"><div><div class="ttl"><h2>Multilingual Content Matrix</h2></div></div><div class="hd-act">'+acts+'</div></div>'+
+  return '<div class="page mx2-page el-matrix"><div class="page-hd"><div><div class="ttl"><h2>Content Matrix</h2></div></div><div class="hd-act">'+acts+'</div></div>'+
     '<div class="mx2-wrap">'+elTreeHTML()+
     '<div class="tbl-panel mx2-panel"><div class="tbl-hd"><span class="t">'+esc(g.name)+' · '+esc(f.name)+'</span>'+
     '<span class="a mx2-tbar"><span class="mx2-hint"><i>AI</i>AI translation</span><span>Click any cell to edit · Enter moves to next cell</span></span></div>'+
@@ -4219,7 +4230,7 @@ function elRunAI(scope){
   let n=0;
   fields.forEach(fid=>elFind(fid).rows.forEach(r=>{
     if(r.grp)return;
-    elT().forEach(l=>{ if(!r.cells[l]&&MX_AI[r.src]&&MX_AI[r.src][l]){ r.cells[l]={t:MX_AI[r.src][l],by:'ai'}; n++; } });
+    elT().forEach(l=>{ if(!r.cells[l]&&EL_AI[r.src]&&EL_AI[r.src][l]){ r.cells[l]={t:EL_AI[r.src][l],by:'ai'}; n++; } });
   }));
   EL.aiPop=false; EL.busy=false; elRender();
   toast('Translated '+n+' items'+(scope==='page'?' (this page)':' (all fields)'));
@@ -4235,7 +4246,7 @@ function elLangSetting(){
       '<td><button class="btn" data-el-langedit="'+l.code+'">Edit</button></td></tr>';
   }).join('');
   const addBtn = EL.addOpen ? '' : '<button class="btn accent" data-el-add>+ Add Language</button>';
-  let html='<div class="page"><div class="page-hd"><div><div class="ttl"><h2>Language Settings</h2></div></div></div>'+
+  let html='<div class="page"><div class="page-hd"><div><div class="ttl"><h2>Language</h2></div></div></div>'+
     '<div class="loc-default"><div><div class="lbl">Default Language</div><div class="val">'+esc(def.name)+'<small>'+esc(def.code)+'</small></div></div>'+
     '<div class="lbl" style="text-align:right">Terminals display this language by default · Missing translations fall back field by field</div></div>'+
     '<div class="tbl-panel"><div class="tbl-hd"><span class="t">Available Languages</span><span class="a">'+addBtn+'</span></div>'+
@@ -4273,8 +4284,8 @@ function elAddModal(){
 function elPage(){
   const m=state.mod;
   const tabs='<div class="tabs loc-hub-tabs">'+
-    '<div class="tab'+(m==='lang'?' active':'')+'" data-eltab="lang">Language Settings</div>'+
-    '<div class="tab'+(m==='matrix'?' active':'')+'" data-eltab="matrix">Multilingual Content Matrix</div>'+
+    '<div class="tab'+(m==='lang'?' active':'')+'" data-eltab="lang">Language</div>'+
+    '<div class="tab'+(m==='matrix'?' active':'')+'" data-eltab="matrix">Content Matrix</div>'+
     '</div>';
   return '<div class="loc-hub"><div class="loc-hub-hd">'+tabs+'</div>'+
     (m==='matrix'?elMatrix():elLangSetting())+'</div>';
@@ -5929,6 +5940,10 @@ document.addEventListener('input',e=>{
     rerender();
     const el=document.querySelector('[data-olduiq]');
     if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); }
+    return;
+  }
+  if(state.sec==='localization'&&e.target.dataset&&e.target.dataset.elInput!==undefined){
+    if(EL.edit) EL.edit.val=e.target.value;
     return;
   }
   if(state.sec==='settings'&&state.mod==='matrix'&&e.target.dataset.mx2Input!==undefined){
