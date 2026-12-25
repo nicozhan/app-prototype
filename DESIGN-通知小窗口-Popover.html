@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>通知小窗口 · Popover 设计方案</title>
+<style>
+  /* shadcn/ui preset b1ZzrZbu5（base-mira / neutral）语义 token */
+  :root{
+    --radius:0.875rem;
+    --background:oklch(1 0 0);
+    --foreground:oklch(0.145 0 0);
+    --card:oklch(1 0 0);
+    --card-foreground:oklch(0.145 0 0);
+    --popover:oklch(1 0 0);
+    --popover-foreground:oklch(0.145 0 0);
+    --primary:oklch(0.488 0.243 264.376);
+    --primary-foreground:oklch(0.97 0.014 254.604);
+    --secondary:oklch(0.967 0.001 286.375);
+    --secondary-foreground:oklch(0.21 0.006 285.885);
+    --muted:oklch(0.97 0 0);
+    --muted-foreground:oklch(0.556 0 0);
+    --accent:oklch(0.97 0 0);
+    --accent-foreground:oklch(0.205 0 0);
+    --border:oklch(0.922 0 0);
+    --input:oklch(0.922 0 0);
+    --ring:oklch(0.708 0 0);
+    --radius-sm:calc(var(--radius) * .6);
+    --radius-md:calc(var(--radius) * .8);
+    --radius-lg:var(--radius);
+    --radius-xl:calc(var(--radius) * 1.4);
+    --shadow-pop:0 10px 30px oklch(0.145 0 0 / .12), 0 1px 3px oklch(0.145 0 0 / .06);
+  }
+  .dark{
+    --background:oklch(0.145 0 0);
+    --foreground:oklch(0.985 0 0);
+    --card:oklch(0.205 0 0);
+    --card-foreground:oklch(0.985 0 0);
+    --popover:oklch(0.205 0 0);
+    --popover-foreground:oklch(0.985 0 0);
+    --primary:oklch(0.424 0.199 265.638);
+    --primary-foreground:oklch(0.97 0.014 254.604);
+    --secondary:oklch(0.274 0.006 286.033);
+    --secondary-foreground:oklch(0.985 0 0);
+    --muted:oklch(0.269 0 0);
+    --muted-foreground:oklch(0.708 0 0);
+    --accent:oklch(0.269 0 0);
+    --accent-foreground:oklch(0.985 0 0);
+    --border:oklch(1 0 0 / 10%);
+    --input:oklch(1 0 0 / 15%);
+    --ring:oklch(0.556 0 0);
+    --shadow-pop:0 14px 36px oklch(0 0 0 / .45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter Variable',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--background);color:var(--foreground);
+    min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;
+  }
+  /* 模拟主入口顶栏 */
+  .topbar{
+    height:54px;background:var(--card);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+    position:sticky;top:0;z-index:20;
+  }
+  .crumb{font-size:13px;color:var(--muted-foreground)}
+  .crumb b{color:var(--foreground);font-weight:600}
+  .top-right{display:flex;align-items:center;gap:12px}
+  .mode-switch{
+    height:28px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);
+    background:var(--card);color:var(--muted-foreground);font:inherit;font-size:12px;cursor:pointer;
+  }
+  .mode-switch:hover{background:var(--accent);color:var(--foreground)}
+  .bell-wrap{position:relative}
+  .bell{
+    position:relative;display:grid;place-items:center;width:32px;height:32px;
+    border:0;background:none;border-radius:var(--radius-sm);
+    color:var(--foreground);cursor:pointer;
+  }
+  .bell:hover,.bell[aria-expanded="true"]{background:var(--accent)}
+  .bell svg{width:18px;height:18px}
+  .bell-badge{
+    position:absolute;top:1px;right:1px;min-width:16px;height:16px;padding:0 4px;
+    border-radius:999px;background:var(--primary);color:var(--primary-foreground);
+    font-size:10px;font-weight:700;line-height:16px;text-align:center;
+    box-shadow:0 0 0 2px var(--card);
+  }
+  .bell-badge[hidden]{display:none}
+  /* PopoverContent：对齐参考图的行式结构 */
+  .popover{
+    position:absolute;top:calc(100% + 8px);right:-8px;width:400px;
+    background:var(--popover);color:var(--popover-foreground);
+    border-radius:var(--radius-lg);box-shadow:var(--shadow-pop);
+    ring:1px solid var(--border);outline:none;
+    overflow:hidden;z-index:50;
+    transform-origin:top right;
+    animation:pop-in .14s ease-out;
+  }
+  .popover[hidden]{display:none}
+  @keyframes pop-in{
+    from{opacity:0;transform:translateY(-4px) scale(.98)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @media (prefers-reduced-motion:reduce){.popover{animation:none}}
+  .pop-head{
+    height:56px;padding:0 20px;display:flex;align-items:center;gap:8px;
+  }
+  .pop-title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
+  .icon-btn{
+    display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:var(--radius-sm);
+    background:none;color:var(--muted-foreground);cursor:pointer;
+  }
+  .icon-btn:hover,.icon-btn[aria-expanded="true"]{background:var(--accent);color:var(--foreground)}
+  .icon-btn svg{width:17px;height:17px}
+  .mark-read{
+    display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px;
+    border:0;border-radius:var(--radius-sm);background:none;
+    color:var(--muted-foreground);font:inherit;font-size:13px;cursor:pointer;
+  }
+  .mark-read:hover:not(:disabled){background:var(--accent);color:var(--foreground)}
+  .mark-read:disabled{opacity:.55;cursor:default}
+  .mark-read svg{width:16px;height:16px}
+  .pop-list{max-height:420px;overflow:auto}
+  .pop-item{
+    position:relative;display:block;width:100%;text-align:left;
+    padding:18px 20px;border:0;border-top:1px solid var(--border);
+    background:var(--popover);color:var(--popover-foreground);
+    font:inherit;cursor:pointer;transition:background .12s;
+  }
+  .pop-item:hover{background:var(--accent)}
+  .pop-item.is-unread{background:var(--muted)}
+  .pop-item.is-unread:hover{background:color-mix(in oklch, var(--muted) 80%, var(--accent))}
+  .pop-meta{font-size:12.5px;color:var(--muted-foreground);padding-right:26px}
+  .pop-item-title{font-size:14.5px;font-weight:600;line-height:21px;margin-top:8px;padding-right:26px}
+  .pop-summary{font-size:13.5px;line-height:20px;margin-top:3px;padding-right:26px}
+  .pop-dot{
+    position:absolute;top:20px;right:18px;width:15px;height:15px;border-radius:50%;
+    border:1.5px solid var(--muted-foreground);opacity:.85;
+  }
+  .pop-foot{
+    height:46px;border-top:1px solid var(--border);
+    display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--foreground);
+  }
+  /* 筛选菜单（Popover 嵌套） */
+  .filter-menu{
+    position:absolute;top:52px;right:84px;min-width:132px;padding:4px;
+    background:var(--popover);border-radius:var(--radius-md);
+    box-shadow:var(--shadow-pop);outline:1px solid var(--border);z-index:60;
+  }
+  .filter-menu[hidden]{display:none}
+  .filter-opt{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    height:34px;padding:0 9px;border:0;border-radius:var(--radius-sm);
+    background:none;color:var(--popover-foreground);font:inherit;font-size:12.5px;text-align:left;cursor:pointer;
+  }
+  .filter-opt:hover{background:var(--accent)}
+  .filter-opt.active{font-weight:600}
+  .filter-opt svg{width:14px;height:14px;color:var(--primary)}
+  .filter-opt:not(.active) svg{visibility:hidden}
+  /* 演示区 */
+  .stage{
+    display:flex;flex-direction:column;align-items:center;gap:24px;
+    padding:72px 24px 60px;
+  }
+  .stage-note{
+    max-width:400px;text-align:center;font-size:12.5px;line-height:20px;color:var(--muted-foreground);
+  }
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    padding:9px 14px;border-radius:var(--radius-md);
+    background:var(--foreground);color:var(--background);font-size:12.5px;
+    box-shadow:var(--shadow-pop);z-index:99;
+  }
+  .toast[hidden]{display:none}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="crumb">通知中心 / <b>通知列表</b></div>
+    <div class="top-right">
+      <button class="mode-switch" id="themeBtn" type="button">切换暗色</button>
+      <div class="bell-wrap">
+        <button class="bell" id="bell" type="button" aria-label="通知" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-badge" id="bellBadge">3</span>
+        </button>
+        <section class="popover" id="popover" aria-label="通知小窗口">
+          <div class="pop-head">
+            <span class="pop-title">通知</span>
+            <button class="icon-btn" id="filterBtn" type="button" aria-label="筛选" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            </button>
+            <button class="mark-read" id="markAll" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.3 2.3 4.7-4.8"/></svg>
+              <span>全部已读</span>
+            </button>
+          </div>
+          <div class="filter-menu" id="filterMenu" hidden></div>
+          <div class="pop-list" id="popList"></div>
+          <div class="pop-foot" id="popFoot">没有更多通知</div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-note">设计稿基于现有通知数据演示：点击铃铛开合、筛选、点击条目标记已读、全部已读；右上角可切换亮/暗模式核对语义 token。</div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+<script>
+  var DATA=[
+    {id:'NT-20261224-015',source:'告警中心',time:'12月24日 10:32',title:'设备离线',summary:'设备 VS-000123 已离线，请进入告警详情查看设备状态及处理信息。',read:true,type:'告警'},
+    {id:'NT-20261224-014',source:'工单中心',time:'12月24日 09:45',title:'新工单已分配给你',summary:'地铁站售卖机 VM-3001 货道异常排查工单已分配。',read:false,type:'工单'},
+    {id:'NT-20261224-013',source:'系统消息',time:'12月24日 09:10',title:'平台维护通知：12/26 02:00–04:00',summary:'订单与设备数据同步服务将进行例行维护，期间后台短时只读。',read:true,type:'系统消息'}
+  ];
+  var filter='全部';
+  var bell=document.getElementById('bell'), pop=document.getElementById('popover');
+  var list=document.getElementById('popList'), foot=document.getElementById('popFoot');
+  var badge=document.getElementById('bellBadge'), markAll=document.getElementById('markAll');
+  var filterBtn=document.getElementById('filterBtn'), filterMenu=document.getElementById('filterMenu');
+  var toast=document.getElementById('toast'), toastTimer;
+  function showToast(msg){
+    toast.textContent=msg;toast.hidden=false;
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true},2200);
+  }
+  function render(){
+    var unread=DATA.filter(function(d){return !d.read}).length;
+    badge.textContent=unread>99?'99+':unread;
+    badge.hidden=unread===0;
+    markAll.disabled=unread===0;
+    var rows=DATA.filter(function(d){return filter==='全部'||(filter==='未读'?!d.read:d.type===filter)});
+    list.innerHTML=rows.map(function(d){
+      return '<button class="pop-item'+(d.read?'':' is-unread')+'" data-id="'+d.id+'" type="button">'+
+        '<div class="pop-meta">'+d.source+' · '+d.time+'</div>'+
+        '<div class="pop-item-title">'+d.title+'</div>'+
+        '<div class="pop-summary">'+d.summary+'</div>'+
+        (d.read?'':'<span class="pop-dot" aria-label="未读"></span>')+
+      '</button>';
+    }).join('');
+    foot.textContent=rows.length?'没有更多通知':'暂无'+(filter==='全部'?'':'「'+filter+'」')+'通知';
+    var opts=['全部','未读','告警','工单','系统消息'];
+    filterMenu.innerHTML=opts.map(function(o){
+      return '<button class="filter-opt'+(filter===o?' active':'')+'" data-filter="'+o+'" type="button"><span>'+o+'</span>'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>';
+    }).join('');
+  }
+  bell.addEventListener('click',function(e){
+    e.stopPropagation();
+    pop.hidden=!pop.hidden;
+    bell.setAttribute('aria-expanded',String(!pop.hidden));
+    if(pop.hidden) filterMenu.hidden=true;
+  });
+  filterBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    filterMenu.hidden=!filterMenu.hidden;
+    filterBtn.setAttribute('aria-expanded',String(!filterMenu.hidden));
+  });
+  filterMenu.addEventListener('click',function(e){
+    var b=e.target.closest('[data-filter]');if(!b)return;
+    e.stopPropagation();filter=b.dataset.filter;filterMenu.hidden=true;
+    filterBtn.setAttribute('aria-expanded','false');render();
+  });
+  markAll.addEventListener('click',function(){
+    DATA.forEach(function(d){d.read=true});render();showToast('已全部标记为已读');
+  });
+  list.addEventListener('click',function(e){
+    var it=e.target.closest('.pop-item');if(!it)return;
+    var d=DATA.find(function(x){return x.id===it.dataset.id});
+    d.read=true;render();showToast('已打开：'+d.title);
+  });
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.bell-wrap')){
+      pop.hidden=true;bell.setAttribute('aria-expanded','false');filterMenu.hidden=true;
+    }
+  });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var on=document.documentElement.classList.toggle('dark');
+    this.textContent=on?'切换亮色':'切换暗色';
+  });
+  render();
+  if(location.search.indexOf('dark')>=0){document.documentElement.classList.add('dark');document.getElementById('themeBtn').textContent='切换亮色';}
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>通知列表 · 方案 B 卡片收件箱</title>
+<style>
+:root{
+  --background:oklch(1 0 0); --foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0); --card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0); --popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376); --primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375); --secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0); --muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0); --accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0); --input:oklch(0.922 0 0); --ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0); --sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-primary:oklch(0.546 0.245 262.881); --sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.97 0 0); --sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0);
+  --radius:0.875rem;
+}
+.dark-scope{
+  --background:oklch(0.145 0 0); --foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0); --card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0); --popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.424 0.199 265.638); --primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.274 0.006 286.033); --secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0); --muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0); --accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%); --input:oklch(1 0 0 / 15%); --ring:oklch(0.556 0 0);
+  --sidebar:oklch(0.205 0 0); --sidebar-foreground:oklch(0.985 0 0);
+  --sidebar-primary:oklch(0.623 0.214 259.815); --sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.269 0 0); --sidebar-accent-foreground:oklch(0.985 0 0);
+  --sidebar-border:oklch(1 0 0 / 10%);
+}
+:root{
+  --radius-sm:calc(var(--radius) * .6); --radius-md:calc(var(--radius) * .8);
+  --radius-lg:var(--radius); --radius-xl:calc(var(--radius) * 1.4);
+}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.5 'Inter Variable',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:var(--background);color:var(--foreground)}
+button{font:inherit;color:inherit}
+.shell{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:100vh}
+.rail{--sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);--sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);--sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);--sidebar-border:oklch(0.922 0 0);background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px}
+.rail-brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px;font-weight:700;font-size:14px}
+.logo{width:24px;height:24px;border-radius:6px;background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);display:grid;place-items:center;font-size:12px}
+.rail-sec{font-size:11px;color:var(--muted-foreground);padding:14px 8px 6px}
+.rail-item{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 9px;border:0;border-radius:var(--radius-sm);background:none;text-align:left;font-size:12.5px;cursor:pointer}
+.rail-item:hover{background:var(--sidebar-accent)}
+.rail-item.on{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+.rail-sub{padding-left:24px;height:29px;font-size:12px;color:var(--muted-foreground)}
+.rail-sub.on{color:var(--sidebar-primary);font-weight:600}
+.content{background:var(--background);color:var(--foreground);min-width:0;padding:24px 28px 36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-md);border:1px solid transparent;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn-outline{background:transparent;border-color:var(--input);color:var(--foreground)}
+.btn-outline:hover{background:var(--accent);color:var(--accent-foreground)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:var(--accent)}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-sm{height:30px;padding:0 10px;font-size:12px}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-xl)}
+.sep{height:1px;background:var(--border)}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:11px;font-weight:600;white-space:nowrap}
+.badge-destructive{background:color-mix(in oklch,var(--destructive) 12%,transparent);border-color:color-mix(in oklch,var(--destructive) 25%,transparent);color:var(--destructive)}
+.badge-primary{background:color-mix(in oklch,var(--primary) 14%,transparent);border-color:color-mix(in oklch,var(--primary) 28%,transparent);color:var(--primary)}
+.badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.tab{height:38px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted-foreground);font-size:13px;cursor:pointer;margin-bottom:-1px}
+.tab.on{color:var(--foreground);font-weight:600;border-bottom-color:var(--primary)}
+.tabs-sep{flex:1}
+.seg-list{display:inline-flex;height:30px;align-items:center;gap:2px;padding:3px;background:var(--muted);border-radius:var(--radius-md)}
+.seg{height:24px;padding:0 10px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted-foreground);font-size:12px;cursor:pointer}
+.seg.on{background:var(--background);color:var(--foreground);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.muted{color:var(--muted-foreground);font-size:12px}
+.page-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.page-hd h1{font-size:20px;line-height:28px;font-weight:600;margin:0}
+/* Card 三段式：Header / Content / Footer */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{padding:0;overflow:hidden;cursor:pointer;transition:border-color .12s}
+.item:hover{border-color:color-mix(in oklch,var(--foreground) 22%,var(--border))}
+.card-hd{display:flex;align-items:center;gap:8px;padding:13px 16px 0}
+.card-hd .sp{flex:1}
+.card-bd{padding:10px 16px 14px}
+.card-title{font-size:14px;line-height:20px;font-weight:600;margin:0 0 5px}
+.card-sum{font-size:12.5px;color:var(--muted-foreground);line-height:19px;margin:0}
+.card-ft{display:flex;align-items:center;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--border);background:color-mix(in oklch,var(--muted) 25%,transparent)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-right:7px;vertical-align:middle}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.pager-list{display:flex;align-items:center;gap:4px}
+.pg{min-width:30px;height:30px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-sm);background:none;font-size:12px;cursor:pointer}
+.pg:hover{background:var(--accent)}
+.pg.on{border-color:var(--border);background:var(--card);font-weight:600}
+.pg[disabled]{opacity:.4;cursor:default}
+.mask{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:40;display:none;justify-content:flex-end}
+.mask.open{display:flex}
+.sheet{width:420px;max-width:100%;height:100%;background:var(--background);border-left:1px solid var(--border);box-shadow:-8px 0 32px rgb(0 0 0/.2);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .2s ease}
+.mask.open .sheet{transform:translateX(0)}
+.sheet-hd{padding:18px 20px}
+.sheet-hd h2{font-size:16px;font-weight:600;margin:0}
+.sheet-body{flex:1;padding:18px 20px;overflow:auto}
+.sheet-ft{padding:14px 20px;border-top:1px solid var(--border)}
+.sheet-ft .btn{width:100%}
+.meta{display:grid;grid-template-columns:84px 1fr;gap:8px 12px;margin:18px 0;font-size:12.5px}
+.meta dt{color:var(--muted-foreground)}
+.meta dd{margin:0}
+.sheet-h3{font-size:14px;font-weight:600;margin:0 0 8px}
+.sheet-text{font-size:12.5px;line-height:1.7}
+.sheet-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{padding:56px 16px;text-align:center;color:var(--muted-foreground);font-size:12.5px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-brand"><span class="logo">V</span>VendSolution</div>
+    <div class="rail-sec">运营</div>
+    <button class="rail-item">数据看板</button>
+    <button class="rail-item">租户管理</button>
+    <button class="rail-item">商品</button>
+    <button class="rail-item">品牌组件</button>
+    <button class="rail-item">机器</button>
+    <button class="rail-item">订单</button>
+    <button class="rail-item">支付管理</button>
+    <button class="rail-item">报表与分析</button>
+    <div class="rail-sec">NEW</div>
+    <button class="rail-item on">通知中心</button>
+    <button class="rail-sub on">通知列表</button>
+    <button class="rail-sub">通知设置</button>
+    <button class="rail-item">系统消息</button>
+    <button class="rail-item">告警</button>
+    <button class="rail-item">订阅与计费</button>
+    <button class="rail-item">系统设置</button>
+  </aside>
+  <main class="content dark-scope">
+    <div class="page-hd">
+      <h1>通知中心</h1>
+      <button class="btn btn-outline btn-sm" id="readAll">全部标记为已读</button>
+    </div>
+    <div class="tabs" id="typeTabs">
+      <button class="tab on" data-v="ALL">全部</button>
+      <button class="tab" data-v="ALERT">告警</button>
+      <button class="tab" data-v="WORK_ORDER">工单</button>
+      <button class="tab" data-v="SYSTEM_MESSAGE">系统消息</button>
+      <div class="tabs-sep"></div>
+      <div class="seg-list" id="statusTabs">
+        <button class="seg on" data-v="ALL">全部</button>
+        <button class="seg" data-v="NEW">新建</button>
+        <button class="seg" data-v="UNREAD">未读</button>
+        <button class="seg" data-v="READ">已读</button>
+      </div>
+    </div>
+    <div class="muted" id="count" style="margin-bottom:12px"></div>
+    <div class="list" id="list"></div>
+    <div class="empty hide" id="empty">没有符合条件的通知</div>
+    <div class="pager">
+      <span class="muted" id="pagerInfo"></span>
+      <div class="pager-list" id="pager"></div>
+    </div>
+  </main>
+</div>
+<div class="mask dark-scope" id="mask">
+  <div class="sheet">
+    <div class="sheet-hd"><h2>通知详情</h2></div>
+    <div class="sep"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-ft"><button class="btn btn-primary" id="cta">查看详情</button></div>
+  </div>
+</div>
+<script>
+const DATA=[
+  {id:'1',level:'L1',type:'ALERT',cat:'系统级告警',title:'设备离线',sub:'VS-000123 · 新加坡',summary:'设备已离线，请进入告警详情查看设备状态及处理信息。',status:'UNREAD',time:'10:32',machine:'VS-000123',tenant:'T-1001',site:'新加坡',at:'2026-12-25 10:32'},
+  {id:'2',level:'L2',type:'WORK_ORDER',cat:'工单通知',title:'新工单已分配给你',sub:'WO-20261224-001',summary:'地铁站售卖机 VM-3001 货道异常排查工单已分配。',status:'UNREAD',time:'09:45',wo:'WO-20261224-001',tenant:'T-1001',at:'2026-12-24 09:45'},
+  {id:'3',level:'L1',type:'SYSTEM_MESSAGE',cat:'维护通知',title:'平台维护通知：12/26 02:00–04:00',sub:'全平台租户',summary:'订单与设备数据同步服务将进行例行维护，期间后台只读。',status:'NEW',time:'09:10',audience:'全平台租户',publisher:'平台管理员',at:'2026-12-25 09:10'},
+  {id:'4',level:'L1',type:'ALERT',cat:'业务级告警',title:'料仓库存低于安全阈值',sub:'CM-2001 · 中央广场店',summary:'中央广场咖啡机 CM-2001 青豆料仓剩余 8%，已触发低库存告警。',status:'UNREAD',time:'08:20',machine:'CM-2001',tenant:'T-1001',site:'中央广场店',at:'2026-12-25 08:20'},
+  {id:'5',level:'L3',type:'ALERT',cat:'系统级告警',title:'网络信号强度下降',sub:'VM-1004 · 科技园店',summary:'设备网络信号强度低于阈值，当前仍可正常交易。',status:'READ',time:'07:55',machine:'VM-1004',tenant:'T-1002',site:'科技园店',at:'2026-12-25 07:55'},
+  {id:'6',level:'L2',type:'WORK_ORDER',cat:'工单通知',title:'工单进度已更新',sub:'WO-20261224-001',summary:'现场工程师已接单，预计 2 小时内到场。',status:'READ',time:'07:30',wo:'WO-20261224-001',tenant:'T-1001',at:'2026-12-25 07:30'},
+  {id:'7',level:'L2',type:'SYSTEM_MESSAGE',cat:'功能更新',title:'通知设置支持分时段接收',sub:'全平台租户',summary:'可在通知设置中按类别配置接收时段与频率。',status:'READ',time:'昨天',audience:'全平台租户',publisher:'平台管理员',at:'2026-12-24 18:00'},
+  {id:'8',level:'L3',type:'ALERT',cat:'业务级告警',title:'支付模块响应超时',sub:'VM-3001 · 地铁站',summary:'设备支付请求出现一次超时，已自动恢复。',status:'READ',time:'昨天',machine:'VM-3001',tenant:'T-1001',site:'地铁站',at:'2026-12-24 16:20'}
+];
+const LEVEL={L1:'一级',L2:'二级',L3:'三级'}, TYPE={ALERT:'告警',WORK_ORDER:'工单',SYSTEM_MESSAGE:'系统消息'}, STATUS={NEW:'新建',UNREAD:'未读',READ:'已读'};
+const SIZE=4;
+let tf='ALL', sf='ALL', page=1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function levelBadge(l){return '<span class="badge '+(l==='L1'?'badge-destructive':l==='L2'?'badge-primary':'badge-secondary')+'">'+LEVEL[l]+'</span>'}
+function filter(){return DATA.filter(d=>(tf==='ALL'||d.type===tf)&&(sf==='ALL'||d.status===sf))}
+function render(){
+  const list=filter(), pc=Math.max(1,Math.ceil(list.length/SIZE)); page=Math.min(page,pc);
+  const rows=list.slice((page-1)*SIZE,page*SIZE);
+  $('count').textContent='共 '+list.length+' 条 · '+DATA.filter(d=>d.status!=='READ').length+' 条未读';
+  $('list').innerHTML=rows.map(d=>'<div class="card item" data-id="'+d.id+'">'
+    +'<div class="card-hd">'+levelBadge(d.level)+'<span class="badge badge-secondary">'+TYPE[d.type]+'</span><span class="badge">'+d.cat+'</span>'
+    +'<span class="sp"></span>'+(d.status==='READ'?'<span class="muted">已读</span>':'<span class="badge badge-primary"><i class="dot" style="margin-right:5px"></i>'+STATUS[d.status]+'</span>')
+    +'<span class="muted">'+d.time+'</span></div>'
+    +'<div class="card-bd"><h3 class="card-title">'+esc(d.title)+'</h3><p class="card-sum">'+esc(d.sub)+' · '+esc(d.summary)+'</p></div>'
+    +'<div class="card-ft"><button class="btn btn-ghost btn-sm">查看详情</button></div>'
+    +'</div>').join('');
+  $('empty').classList.toggle('hide',rows.length>0);
+  $('pagerInfo').textContent='第 '+page+' / '+pc+' 页';
+  let h='<button class="pg" '+(page===1?'disabled':'')+'>上一页</button>';
+  for(let i=1;i<=pc;i++)h+='<button class="pg '+(i===page?'on':'')+'">'+i+'</button>';
+  h+='<button class="pg" '+(page===pc?'disabled':'')+'>下一页</button>';
+  $('pager').innerHTML=h;
+}
+function openDetail(id){
+  const d=DATA.find(x=>x.id===id); if(!d)return;
+  if(d.status!=='READ')d.status='READ';
+  let meta='';
+  if(d.type==='ALERT')meta='<dt>设备</dt><dd>'+d.machine+'</dd><dt>租户</dt><dd>'+d.tenant+'</dd><dt>位置</dt><dd>'+d.site+'</dd><dt>告警时间</dt><dd>'+d.at+'</dd>';
+  else if(d.type==='WORK_ORDER')meta='<dt>工单编号</dt><dd>'+d.wo+'</dd><dt>租户</dt><dd>'+d.tenant+'</dd><dt>创建时间</dt><dd>'+d.at+'</dd>';
+  else meta='<dt>接收范围</dt><dd>'+d.audience+'</dd><dt>发布人</dt><dd>'+d.publisher+'</dd><dt>发布时间</dt><dd>'+d.at+'</dd>';
+  $('sheetBody').innerHTML='<div class="sheet-row">'+levelBadge(d.level)+'<span class="badge">'+TYPE[d.type]+'</span><span class="badge">'+d.cat+'</span><span class="muted">'+d.time+'</span></div>'
+    +'<h3 class="sheet-h3" style="margin-top:16px">'+esc(d.title)+'</h3>'
+    +'<dl class="meta">'+meta+'</dl><div class="sep"></div><p class="sheet-text" style="margin-top:14px">'+esc(d.summary)+'</p>';
+  $('cta').textContent=d.type==='ALERT'?'查看原始告警详情':d.type==='WORK_ORDER'?'查看原始工单详情':'查看消息详情';
+  $('mask').classList.add('open'); render();
+}
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab,.seg');
+  if(tab){const wrap=tab.parentElement;wrap.querySelectorAll(':scope > .tab, :scope > .seg').forEach(t=>t.classList.remove('on'));tab.classList.add('on');if(tab.dataset.v){if(wrap.id==='typeTabs')tf=tab.dataset.v;else sf=tab.dataset.v;page=1;render();}return}
+  const item=e.target.closest('.item');if(item){openDetail(item.dataset.id);return}
+  const pg=e.target.closest('.pg');if(pg&&!pg.disabled){const n=Number(pg.textContent);if(!isNaN(n))page=n;else page+=pg.textContent==='下一页'?1:-1;render();return}
+  if(e.target===$('mask'))$('mask').classList.remove('open');
+});
+$('readAll').onclick=()=>{DATA.forEach(d=>d.status='READ');render()};
+$('cta').onclick=()=>$('mask').classList.remove('open');
+render();
+</script>
+</body>
+</html>

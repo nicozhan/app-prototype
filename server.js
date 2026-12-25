@@ -141,7 +141,7 @@ text-decoration:none;font-size:14px;font-weight:700}</style></head>
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Content-Length': found.size,
     ETag: etag,
-    'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=3600'
+    'Cache-Control': isHtml ? 'no-store' : 'public, max-age=3600'
   };
 
   if (req.method === 'HEAD') {

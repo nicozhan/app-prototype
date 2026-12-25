@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>二级菜单 · 方案 B 顶部标签</title>
+<style>
+/* preset b1ZzrZbu5 (base-mira / neutral) 主题 token，与 notification-center/src/index.css 完全一致 */
+:root{
+  --background:oklch(1 0 0); --foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0); --card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0); --popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376); --primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375); --secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0); --muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0); --accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0); --input:oklch(0.922 0 0); --ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0); --sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-primary:oklch(0.546 0.245 262.881); --sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.97 0 0); --sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0); --sidebar-ring:oklch(0.708 0 0);
+  --radius:0.875rem;
+}
+.dark-scope{
+  --background:oklch(0.145 0 0); --foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0); --card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0); --popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.424 0.199 265.638); --primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.274 0.006 286.033); --secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0); --muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0); --accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%); --input:oklch(1 0 0 / 15%); --ring:oklch(0.556 0 0);
+}
+:root{
+  --radius-sm:calc(var(--radius) * .6); --radius-md:calc(var(--radius) * .8);
+  --radius-lg:var(--radius); --radius-xl:calc(var(--radius) * 1.4);
+}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.5 'Inter Variable',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:var(--background);color:var(--foreground)}
+button,input,select{font:inherit;color:inherit}
+.ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.light-sidebar{
+  --sidebar:oklch(0.985 0 0); --sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-primary:oklch(0.546 0.245 262.881); --sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.97 0 0); --sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0);
+}
+/* ---------- 一级 Sidebar ---------- */
+.shell{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px;min-width:0}
+.sidebar-header{display:flex;align-items:center;gap:8px;padding:4px 4px 12px;min-height:40px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.logo{width:24px;height:24px;border-radius:6px;background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);display:grid;place-items:center;font-size:12px;flex:0 0 auto}
+.group-label{font-size:11px;color:var(--muted-foreground);padding:14px 8px 6px;white-space:nowrap}
+.menu{display:flex;flex-direction:column;gap:2px}
+.menu-btn{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 9px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sidebar-foreground);text-align:left;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.menu-btn:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+.menu-btn[data-active="true"]{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+.menu-btn .label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 官方 Badge */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-sm);font-size:10.5px;font-weight:600;background:var(--primary);color:var(--primary-foreground);font-variant-numeric:tabular-nums}
+/* 官方 Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-md);border:1px solid transparent;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn-outline{background:transparent;border-color:var(--input);color:var(--foreground)}
+.btn-outline:hover{background:var(--accent);color:var(--accent-foreground)}
+.btn-ghost{background:transparent;color:var(--foreground)}
+.btn-ghost:hover{background:var(--accent)}
+.btn-sm{height:32px;padding:0 11px;font-size:12px}
+.sep-v{width:1px;height:20px;background:var(--border);flex:0 0 auto}
+.sep-h{height:1px;background:var(--border)}
+/* ---------- 内容区 + 顶部 Tabs 二级导航 ---------- */
+.content{background:var(--background);color:var(--foreground);min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-bottom:1px solid var(--border)}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted-foreground)}
+.crumbs b{color:var(--foreground);font-weight:600}
+.crumbs .ic{width:13px;height:13px}
+.subnav-bar{display:flex;align-items:center;gap:12px;padding:0 24px;height:48px;border-bottom:1px solid var(--border)}
+.tabs-list{display:inline-flex;height:34px;align-items:center;gap:2px;padding:3px;background:var(--muted);border-radius:var(--radius-md)}
+.tab{height:26px;padding:0 13px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted-foreground);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tab[data-active="true"]{background:var(--background);color:var(--foreground);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.inner{padding:20px 24px 36px;min-width:0}
+.page-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-hd h1{font-size:20px;line-height:28px;font-weight:600;margin:0}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-lg)}
+table{width:100%;border-collapse:collapse}
+thead th{height:36px;padding:0 14px;text-align:left;font-size:11.5px;font-weight:500;color:var(--muted-foreground);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{height:50px;padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:12.5px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in oklch,var(--muted) 55%,transparent)}
+.t-title{font-weight:600;color:var(--foreground)}
+.t-sub{font-size:11.5px;color:var(--muted-foreground);margin-top:2px}
+.t-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:10.5px;font-weight:600}
+.t-badge-destructive{background:color-mix(in oklch,var(--destructive) 12%,transparent);border-color:color-mix(in oklch,var(--destructive) 25%,transparent);color:var(--destructive)}
+.t-badge-primary{background:color-mix(in oklch,var(--primary) 14%,transparent);border-color:color-mix(in oklch,var(--primary) 28%,transparent);color:var(--primary)}
+.t-badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.muted{color:var(--muted-foreground);font-size:12px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.pg-list{display:flex;align-items:center;gap:4px}
+.pg{min-width:30px;height:30px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-sm);background:none;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pg.on{border-color:var(--border);background:var(--background);font-weight:600}
+.pg[disabled]{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}
+.tile-title{font-size:14px;font-weight:600}
+.switch{position:relative;width:36px;height:20px;border-radius:10px;border:0;background:var(--input);cursor:pointer;flex:0 0 auto}
+.switch[aria-checked="true"]{background:var(--primary)}
+.switch:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--background);transition:transform .15s}
+.switch[aria-checked="true"]:after{transform:translateX(16px);background:var(--primary-foreground)}
+.switch[aria-disabled="true"]{cursor:default;opacity:.85}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="shell light-sidebar">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><span class="logo">V</span>VendSolution</div>
+    </div>
+    <div class="group-label">运营</div>
+    <nav class="menu">
+      <button class="menu-btn">数据看板</button>
+      <button class="menu-btn">租户管理</button>
+      <button class="menu-btn">商品</button>
+      <button class="menu-btn">品牌组件</button>
+      <button class="menu-btn">机器</button>
+      <button class="menu-btn">订单</button>
+      <button class="menu-btn">支付管理</button>
+      <button class="menu-btn">报表与分析</button>
+    </nav>
+    <div class="group-label">NEW</div>
+    <nav class="menu">
+      <button class="menu-btn" data-active="true"><span class="label">通知中心</span><span class="badge">99+</span></button>
+      <button class="menu-btn">系统消息</button>
+      <button class="menu-btn">告警</button>
+      <button class="menu-btn">订阅与计费</button>
+      <button class="menu-btn">系统设置</button>
+    </nav>
+  </aside>
+
+  <main class="content dark-scope">
+    <header class="topbar">
+      <div class="crumbs" id="crumbs"></div>
+    </header>
+    <div class="subnav-bar">
+      <div class="tabs-list" aria-label="二级菜单">
+        <button class="tab" data-view="inbox" data-active="true">
+          通知列表 <span class="badge" id="navUnread">18</span>
+        </button>
+        <button class="tab" data-view="settings" data-active="false">通知设置</button>
+      </div>
+    </div>
+    <div class="inner">
+      <div id="inboxView">
+        <div class="page-hd"><h1>通知列表</h1><button class="btn btn-outline btn-sm" id="readAll">全部标记为已读</button></div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="tabs-list" id="typeTabs">
+              <button class="tab on" data-v="ALL">全部</button>
+              <button class="tab" data-v="ALERT">告警</button>
+              <button class="tab" data-v="OPERATION">运营</button>
+              <button class="tab" data-v="ORDER">订单</button>
+            </div>
+            <div class="sep-v"></div>
+            <div class="tabs-list" id="statusTabs">
+              <button class="tab on" data-v="ALL">全部</button>
+              <button class="tab" data-v="UNREAD">未读</button>
+              <button class="tab" data-v="READ">已读</button>
+            </div>
+            <span class="muted" id="count" style="margin-left:auto"></span>
+          </div>
+          <div class="sep-h"></div>
+          <table><thead><tr>
+            <th style="width:12%">等级</th><th style="width:12%">类型</th><th style="width:38%">标题</th>
+            <th style="width:14%">状态</th><th style="width:24%">时间</th>
+          </tr></thead><tbody id="rows"></tbody></table>
+          <div class="sep-h"></div>
+          <div class="pager"><span class="muted" id="pagerInfo"></span><div class="pg-list" id="pgList"></div></div>
+        </div>
+      </div>
+
+      <div id="settingsView" class="hide">
+        <div class="page-hd"><h1>通知设置</h1></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const DATA=[
+  {id:'T-001',level:'一级',type:'告警',title:'VM-3001 货道 12 库存不足',status:'未读',time:'10:24'},
+  {id:'T-002',level:'二级',type:'运营',title:'补货任务已完成',status:'未读',time:'09:58'},
+  {id:'T-003',level:'三级',type:'订单',title:'订单状态已更新',status:'已读',time:'09:31'},
+  {id:'T-004',level:'一级',type:'告警',title:'CM-2001 设备离线',status:'未读',time:'08:47'},
+  {id:'T-005',level:'二级',type:'订单',title:'支付失败需复核',status:'已读',time:'08:12'},
+];
+const CATS=[{key:'machine',title:'机器通知'},{key:'operations',title:'运营通知'},{key:'order',title:'订单通知'},{key:'workorder',title:'工单通知'},{key:'platform',title:'平台通知',locked:true}];
+let view='inbox', tf='ALL', sf='ALL', readSet=new Set(), catOn={machine:true,operations:true,order:true,workorder:true,platform:true};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderCrumbs(){ $('crumbs').innerHTML='通知中心 <span>/</span> <b>'+(view==='inbox'?'通知列表':'通知设置')+'</b>'; }
+function renderRows(){
+  const list=DATA.filter(d=>(tf==='ALL'||d.type===tf)&&(sf==='ALL'||(sf==='UNREAD'?!readSet.has(d.id):readSet.has(d.id))));
+  $('count').textContent='共 '+list.length+' 条 · '+(DATA.length-readSet.size)+' 条未读';
+  $('rows').innerHTML=list.map(d=>{
+    const lv=d.level==='一级'?'t-badge-destructive':d.level==='二级'?'t-badge-primary':'t-badge-secondary';
+    const unread=!readSet.has(d.id);
+    return '<tr data-id="'+d.id+'"><td><span class="t-badge '+lv+'">'+d.level+'</span></td><td>'+d.type+'</td>'
+      +'<td><div class="t-title">'+(unread?'<span class="badge" style="margin-right:7px"></span>':'')+esc(d.title)+'</div></td>'
+      +'<td>'+(unread?'<span class="t-badge t-badge-primary">未读</span>':'<span class="t-badge">已读</span>')+'</td>'
+      +'<td class="muted">'+d.time+'</td></tr>';
+  }).join('')||'<tr><td colspan="5" class="empty muted" style="text-align:center;padding:48px">暂无通知</td></tr>';
+  $('navUnread').textContent=DATA.length-readSet.size;
+  $('navUnread').style.display=(DATA.length-readSet.size)?'':'none';
+}
+function renderGrid(){
+  $('grid').innerHTML=CATS.map(c=>'<div class="card tile"><span class="tile-title">'+c.title+'</span>'
+    +'<button class="switch" data-cat="'+c.key+'" aria-checked="'+catOn[c.key]+'"'+(c.locked?' aria-disabled="true"':'')+'></button></div>').join('');
+}
+function render(){
+  renderCrumbs();
+  $('inboxView').classList.toggle('hide',view!=='inbox');
+  $('settingsView').classList.toggle('hide',view!=='settings');
+  document.querySelectorAll('[data-view]').forEach(b=>b.dataset.active=String(b.dataset.view===view));
+  if(view==='inbox') renderRows(); else renderGrid();
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ view=b.dataset.view; render(); });
+document.querySelectorAll('.tabs-list .tab[data-v]').forEach(b=>b.onclick=()=>{
+  b.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  b.classList.add('on');
+  if(b.parentElement.id==='typeTabs') tf=b.dataset.v; else sf=b.dataset.v;
+  renderRows();
+});
+$('rows').onclick=e=>{ const tr=e.target.closest('tr[data-id]'); if(tr){ readSet.add(tr.dataset.id); renderRows(); } };
+$('readAll').onclick=()=>{ DATA.forEach(d=>readSet.add(d.id)); renderRows(); };
+$('grid').onclick=e=>{ const s=e.target.closest('.switch'); if(s&&s.getAttribute('aria-disabled')!=='true'){ catOn[s.dataset.cat]=!catOn[s.dataset.cat]; renderGrid(); } };
+$('pagerInfo').textContent='共 1 页';
+$('pgList').innerHTML='<button class="pg" disabled>‹</button><button class="pg on">1</button><button class="pg" disabled>›</button>';
+render();
+</script>
+</body>
+</html>
