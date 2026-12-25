@@ -3115,5 +3115,430 @@ html.pg-on .md-toast{z-index:3000}
 })();
 
 </script>
+<style id="sn-style">
+/* ===== Shopify + Notion 混合：VS-0142 抽屉内二级导航（仅本地，id=VS-0142 生效） ===== */
+html.pg-on.sn-on,html.pg-on.sn-on body{height:100%!important;overflow:hidden!important;background:#fff!important}
+html.pg-on.sn-on .el-overlay.is-drawer{position:relative!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#fff!important}
+html.pg-on.sn-on .device-drawer-root.el-drawer{position:static!important;height:100%!important;min-height:0!important;width:100%!important;max-width:none!important;left:auto!important;right:auto!important;background:#fff!important;box-shadow:none!important}
+html.pg-on.sn-on .device-drawer-root .el-drawer__body{height:100%;min-height:0;overflow:hidden!important;display:flex;flex-direction:column}
+html.pg-on.sn-on .device-drawer{height:100%!important;min-height:0!important;display:flex;flex-direction:column;background:#fff!important;overflow:hidden}
+
+/* 页头：设备名称 / SN / 运行状态 / 关闭 */
+html.pg-on.sn-on .pg-back{display:none!important}
+html.pg-on.sn-on .drawer-header{width:100%!important;max-width:none!important;margin:0!important;padding:12px 18px!important;background:#fff!important;border-bottom:1px solid #E5E7EB!important;flex-shrink:0;gap:12px;align-items:center!important}
+html.pg-on.sn-on .drawer-title{font-size:16px!important;line-height:24px!important;letter-spacing:0!important}
+html.pg-on.sn-on .drawer-subtitle{margin-top:2px!important;font-size:12px!important;color:#8A8A8A!important}
+html.pg-on.sn-on .pg-acts{gap:6px}
+html.pg-on.sn-on .pg-btn{height:28px!important;padding:0 10px!important;font-size:12px!important}
+html.pg-on.sn-on .sn-close{width:30px;height:30px;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#8A8A8A;font-size:20px;line-height:1;cursor:pointer}
+html.pg-on.sn-on .sn-close:hover{background:#F1F3F5;color:#303030}
+
+/* 原 7 个横向 Tab 隐藏，改由左侧垂直导航驱动 */
+html.pg-on.sn-on .drawer-tabs{display:none!important}
+
+/* 主体：左导航 + 右内容 */
+html.pg-on.sn-on .sn-shell{flex:1;min-height:0;display:flex;background:#fff}
+html.pg-on.sn-on .sn-nav{width:190px;flex:0 0 190px;overflow-y:auto;overflow-x:hidden;border-right:1px solid #E5E7EB;background:#fff;padding:10px 8px 16px;box-sizing:border-box}
+html.pg-on.sn-on .sn-group{margin-bottom:10px}
+html.pg-on.sn-on .sn-group__hd{display:flex;align-items:center;gap:6px;width:100%;height:26px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:#8A8A8A;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.06em;text-align:left;cursor:pointer}
+html.pg-on.sn-on .sn-group__hd:hover{color:#616161;background:#F7F8FA}
+html.pg-on.sn-on .sn-group__chev{width:12px;height:12px;flex:0 0 12px;transition:transform .15s ease}
+html.pg-on.sn-on .sn-group.collapsed .sn-group__chev{transform:rotate(-90deg)}
+html.pg-on.sn-on .sn-group__items{display:flex;flex-direction:column;gap:1px;padding-top:2px}
+html.pg-on.sn-on .sn-group.collapsed .sn-group__items{display:none}
+html.pg-on.sn-on .sn-item{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 8px 0 10px;border:0;border-radius:6px;background:transparent;color:#616161;font-family:inherit;font-size:13px;line-height:1;text-align:left;cursor:pointer}
+html.pg-on.sn-on .sn-item:hover{background:#F6F7F9;color:#303030}
+html.pg-on.sn-on .sn-item svg{flex:0 0 16px;width:16px;height:16px;color:#9AA3B2}
+html.pg-on.sn-on .sn-item--active{background:#EEF2FF;color:#3b5bdb;font-weight:600}
+html.pg-on.sn-on .sn-item--active svg{color:#3b5bdb}
+html.pg-on.sn-on .sn-item--active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:#3b5bdb}
+
+/* 右内容：独立滚动 */
+html.pg-on.sn-on #db{flex:1;min-width:0;min-height:0;overflow-y:auto!important;overflow-x:hidden;margin:0!important;padding:16px 20px 32px!important;background:#fff!important;box-sizing:border-box}
+html.pg-on.sn-on.pg-base #db{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+html.pg-on.sn-on.pg-base .pg-aside{grid-column:2;top:8px}
+html.pg-on.sn-on #db .md-pane.on{grid-column:1;min-width:0}
+html.pg-on.sn-on .drawer-body--product-style .basic-section{padding:14px 16px!important;border:1px solid #ECEEF1!important;border-radius:10px!important;box-shadow:none!important}
+html.pg-on.sn-on .pg-panel{border:1px solid #ECEEF1!important;border-radius:10px!important;background:#fff!important}
+html.pg-on.sn-on .pg-fact span{white-space:nowrap;flex:0 0 auto}
+html.pg-on.sn-on .pg-fact b{font-size:12px;text-align:right}
+
+/* 底栏：操作按钮按页面合理显示 */
+html.pg-on.sn-on .drawer-footer{display:flex!important;flex-shrink:0;align-items:center;justify-content:flex-end;gap:8px;height:52px;padding:0 18px!important;background:#fff!important;border-top:1px solid #E5E7EB!important}
+html.pg-on.sn-on .drawer-footer.sn-hide{display:none!important}
+html.pg-on.sn-on .drawer-footer__actions{display:flex;gap:8px;margin-right:auto}
+html.pg-on.sn-on .drawer-footer__actions.sn-hide{display:none!important}
+html.pg-on.sn-on .drawer-footer .sn-hide{display:none!important}
+html.pg-on.sn-on .drawer-footer .footer-btn,html.pg-on.sn-on .drawer-footer .pg-btn{height:32px!important;padding:0 14px!important;border:1px solid #D9DDE3!important;border-radius:6px!important;background:#fff!important;color:#4A5568!important;font-size:12px!important;font-weight:500!important;box-shadow:none!important}
+html.pg-on.sn-on .drawer-footer .footer-btn--primary{background:#3b5bdb!important;border-color:#3b5bdb!important;color:#fff!important}
+html.pg-on.sn-on .drawer-footer .footer-btn--primary:hover{background:#2f4ab8!important;border-color:#2f4ab8!important}
+</style>
+<script id="sn-script">
+/* ===== Shopify + Notion 混合导航：仅 VS-0142 本地生效 ===== */
+(function(){
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  if ((qs.get('id') || '') !== 'VS-0142') return;
+  var doc = document, root = doc.documentElement;
+  if (root.classList.contains('sn-on')) return;
+  root.classList.add('sn-on');
+
+  var NAV = [
+    { name:'设备概览', items:[{ i:0, t:'设备信息', ic:'device' }] },
+    { name:'业务配置', items:[{ i:1, t:'运营配置', ic:'config' },{ i:2, t:'终端内容', ic:'content' },{ i:3, t:'货道与商品展示', ic:'grid' }] },
+    { name:'设备运维', items:[{ i:4, t:'IoT 和告警', ic:'bell' },{ i:5, t:'设备日志', ic:'file' },{ i:6, t:'远程升级', ic:'upgrade' }] }
+  ];
+  var ICONS = {
+    device:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    config:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    content:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14l5-4 4 3 3-2 6 5"/>',
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+    upgrade:'<path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 21h14"/>'
+  };
+  function chev(){ return '<svg class="sn-group__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'; }
+  function icon(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>'; }
+
+  var drawer = doc.querySelector('.device-drawer');
+  var header = doc.querySelector('.drawer-header');
+  var db = doc.getElementById('db');
+  var foot = doc.querySelector('.drawer-footer');
+  if (!drawer || !header || !db) return;
+
+  /* 页头关闭按钮：复用抽屉内的 close()（postMessage 给父层） */
+  var close = doc.createElement('button');
+  close.type = 'button'; close.className = 'sn-close'; close.setAttribute('aria-label','关闭'); close.textContent = '×';
+  close.addEventListener('click', function(){ if (window.MACHINE_DETAIL && window.MACHINE_DETAIL.close) window.MACHINE_DETAIL.close(); });
+  header.appendChild(close);
+
+  /* 设备操作按钮从页头移回底栏（DOM 移动，事件监听不丢失） */
+  var acts = doc.querySelector('.pg-acts');
+  var footActs = foot ? foot.querySelector('.drawer-footer__actions') : null;
+  if (acts && footActs) {
+    [].slice.call(acts.querySelectorAll('[data-md="demo"]')).forEach(function(b){ footActs.appendChild(b); });
+  }
+
+  /* 左侧垂直导航 */
+  var nav = doc.createElement('aside');
+  nav.className = 'sn-nav';
+  nav.innerHTML = NAV.map(function(g){
+    return '<div class="sn-group">'
+      + '<button type="button" class="sn-group__hd">'+chev()+'<span>'+g.name+'</span></button>'
+      + '<div class="sn-group__items">'
+      + g.items.map(function(it){ return '<button type="button" class="sn-item" data-sn="'+it.i+'">'+icon(it.ic)+'<span>'+it.t+'</span></button>'; }).join('')
+      + '</div></div>';
+  }).join('');
+
+  var shell = doc.createElement('div');
+  shell.className = 'sn-shell';
+  drawer.insertBefore(shell, db);
+  shell.appendChild(nav);
+  shell.appendChild(db);
+
+  /* 分组展开 / 收起；页面切换仍走原 drawer-tab 的 click（保留全部联动逻辑） */
+  nav.addEventListener('click', function(e){
+    var hd = e.target.closest('.sn-group__hd');
+    if (hd){ hd.parentNode.classList.toggle('collapsed'); return; }
+    var item = e.target.closest('.sn-item');
+    if (item){
+      var tab = doc.querySelector('.drawer-tab[data-tab="'+item.getAttribute('data-sn')+'"]');
+      if (tab) tab.click();
+    }
+  });
+
+  /* 高亮同步 + 底栏按页面显示 */
+  var cancelBtn = foot ? foot.querySelector('[data-md="close"]') : null;
+  var saveBtn = foot ? foot.querySelector('#mdSave') : null;
+  function sync(){
+    var on = doc.querySelector('.md-pane.on');
+    var i = on ? +on.getAttribute('data-tab') : 0;
+    [].slice.call(nav.querySelectorAll('.sn-item')).forEach(function(b){
+      b.classList.toggle('sn-item--active', +b.getAttribute('data-sn') === i);
+    });
+    if (!foot) return;
+    foot.classList.toggle('sn-hide', i === 3);                       /* 货道与商品展示：重型页，隐藏底栏 */
+    if (footActs) footActs.classList.toggle('sn-hide', !(i === 0 || i === 4)); /* 设备操作：概览 / 运维 */
+    if (cancelBtn) cancelBtn.classList.toggle('sn-hide', i === 3);
+    if (saveBtn) saveBtn.classList.toggle('sn-hide', !(i === 0 || i === 1 || i === 2)); /* 保存：可配置页 */
+  }
+  var mo = new MutationObserver(function(){ sync(); });
+  [].slice.call(doc.querySelectorAll('.md-pane')).forEach(function(p){ mo.observe(p, { attributes:true, attributeFilter:['class'] }); });
+  sync();
+})();
+</script>
+<style id="sn2-style">
+/* ===== VS-0142 升级：设备信息精简 / 运营配置补充 / 运维合并 / 固件独立 ===== */
+html.sn2-on .sn-full{grid-column:1/-1!important}
+html.sn2-on .sn-tip{display:block;margin-top:4px;font-size:11px;color:#9AA3B2;font-weight:400}
+html.sn2-on .status-time .sn-tip{display:inline;margin-left:6px}
+html.sn2-on .pay-tip{margin:-2px 0 10px}
+html.sn2-on .payment-option{display:inline-flex;align-items:center;gap:0;margin-right:14px}
+html.sn2-on .payment-option input{margin-right:6px}
+html.sn2-on .sn-pay-logo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:4px;color:#fff;font-size:10px;font-weight:700;margin-right:6px}
+html.sn2-on .sn-wechat{background:#07C160}
+html.sn2-on .sn-alipay{background:#1677FF}
+html.sn2-on .sn-vqr{background:#3b5bdb}
+html.sn2-on .sn-fiuu{background:#8A8A8A}
+/* 固件：从设备信息中移出，独立成页 */
+html.sn2-on .md-pane[data-tab="0"] .sn-fw-section{display:none!important}
+html.sn2-on .md-pane[data-tab="0"].sn-fw-view .sn-fw-section{display:block!important}
+html.sn2-on .md-pane[data-tab="0"].sn-fw-view .basic-section:not(.sn-fw-section){display:none!important}
+html.sn2-on #db.sn-fw-mode .pg-aside{display:none!important}
+html.sn2-on #db.sn-fw-mode.pg-base{display:block!important}
+/* 设备运维：二级标签栏 */
+html.sn2-on .sn-subnav{display:none;flex:0 0 auto;align-items:center;gap:2px;height:40px;padding:0 20px;border-bottom:1px solid #E5E7EB;background:#fff}
+html.sn2-on .sn-subnav.on{display:flex}
+html.sn2-on .sn-sub{position:relative;height:40px;padding:0 12px;border:0;background:transparent;color:#6B7280;font-family:inherit;font-size:12px;line-height:40px;white-space:nowrap;cursor:pointer}
+html.sn2-on .sn-sub:hover{color:#303030}
+html.sn2-on .sn-sub.on{color:#3b5bdb;font-weight:600}
+html.sn2-on .sn-sub.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:#3b5bdb;border-radius:2px 2px 0 0}
+/* 告警概览 */
+html.sn2-on .sn-alert-summary{display:flex;align-items:center;gap:24px;padding:12px 16px;margin:0 0 14px;border:1px solid #ECEEF1;border-radius:8px;background:#fff}
+html.sn2-on .sn-as-item{display:flex;align-items:baseline;gap:6px;font-size:12px;color:#8A8A8A}
+html.sn2-on .sn-as-item b{font-size:16px;color:#303030}
+html.sn2-on .sn-as-state{margin-left:auto;font-size:12px;color:#15803D}
+/* 运营配置补充块 */
+html.sn2-on .sec.sn-inject .sec-hd h2{font-size:13px}
+html.sn2-on .sn-tag{margin-left:8px;padding:2px 6px;border-radius:4px;background:#EEF2FF;color:#3b5bdb;font-size:10px;font-weight:500}
+html.sn2-on .sn-unit{margin-left:4px;color:#8A8A8A}
+html.sn2-on .drawer-footer .sn-hide{display:none!important}
+</style>
+<script id="sn2-script">
+/* ===== VS-0142 升级脚本（依赖 sn-script 建立的左侧导航） ===== */
+(function(){
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  if((qs.get('id')||'')!=='VS-0142') return;
+  var doc=document, root=doc.documentElement;
+  if(!root.classList.contains('sn-on')) return;
+  if(root.classList.contains('sn2-on')) return;
+  root.classList.add('sn2-on');
+
+  function byText(scope, sel, text){
+    return [].slice.call(scope.querySelectorAll(sel)).filter(function(el){
+      return (el.textContent||'').trim()===text;
+    })[0]||null;
+  }
+  function byInc(scope, sel, text){
+    return [].slice.call(scope.querySelectorAll(sel)).filter(function(el){
+      return (el.textContent||'').indexOf(text)>=0;
+    })[0]||null;
+  }
+  function sectionByTitle(scope, text){
+    var h=byText(scope,'.basic-section__title',text);
+    return h ? (h.closest('.section-card')||h.parentNode) : null;
+  }
+  function rmField(scope, label){
+    var l=byText(scope,'.field__label-text',label);
+    if(l){ var f=l.closest('.field'); if(f&&f.parentNode) f.parentNode.removeChild(f); }
+  }
+  function rmBlock(scope, title){
+    var h=byText(scope,'.subsection-title',title);
+    if(!h) return;
+    var n=h.nextElementSibling;
+    if(n&&n.classList&&n.classList.contains('detail-grid')&&n.parentNode) n.parentNode.removeChild(n);
+    if(h.parentNode) h.parentNode.removeChild(h);
+  }
+
+  var pane0=doc.querySelector('.md-pane[data-tab="0"]');
+  var pane1=doc.querySelector('.md-pane[data-tab="1"]');
+  var pane4=doc.querySelector('.md-pane[data-tab="4"]');
+  var db=doc.getElementById('db');
+  var nav=doc.querySelector('.sn-nav');
+  var shell=doc.querySelector('.sn-shell');
+  if(!pane0||!db||!nav||!shell) return;
+
+  /* ---------- 1. 设备信息：按文档精简 ---------- */
+  // 设备状态侧栏（由 pg-on 运行时生成 .pg-aside）：去除「门锁状态」「告警(=无严重告警)」
+  var aside=doc.querySelector('.pg-aside');
+  if(aside){
+    [].slice.call(aside.querySelectorAll('.pg-st li')).forEach(function(li){
+      var k=li.querySelector('.k');
+      if(k&&(k.textContent.trim()==='门锁状态'||k.textContent.trim()==='告警')){
+        if(li.parentNode) li.parentNode.removeChild(li);
+      }
+    });
+    var av=byText(aside,'.pg-fact span','当前版本');
+    if(av){ var ab=av.nextElementSibling; if(ab) ab.insertAdjacentHTML('afterend','<span class="sn-tip">终端 Android 版本</span>'); }
+  }
+  // 兼容原始 section（若未被 pg-on 接管）
+  ['门锁状态','无严重告警'].forEach(function(t){
+    var l=byText(pane0,'.status-item__label',t);
+    if(l){ var it=l.closest('.status-item'); if(it&&it.parentNode) it.parentNode.removeChild(it); }
+  });
+
+  // 基本信息：租户/名称单独一行；厂商设备编号→厂家铭牌号；去除 SIM 有效期/是否有屏幕/屏幕信息
+  var tb=pane0.querySelector('.tenant-scope-block');
+  if(tb) tb.classList.add('sn-full');
+  var nameL=byText(pane0,'.field__label-text','名称');
+  if(nameL){ var nf=nameL.closest('.field'); if(nf) nf.classList.add('sn-full'); }
+  var mf=byText(pane0,'.field__label-text','厂商设备编号');
+  if(mf) mf.textContent='厂家铭牌号';
+  ['SIM 卡有效期','是否有屏幕'].forEach(function(t){ rmField(pane0,t); });
+  rmBlock(pane0,'屏幕信息');
+
+  // 支付能力：去除 POS 终端；支付方式按租户支付配置展示（支付宝 / 微信 / VQR）
+  rmBlock(pane0,'POS 终端');
+  var payWrap=pane0.querySelector('#payAbility');
+  if(payWrap){
+    var ph=payWrap.parentNode.querySelector('.subsection-title');
+    if(ph) ph.textContent='设备支付方式';
+    var tip=doc.createElement('p');
+    tip.className='sn-tip pay-tip';
+    tip.textContent='租户支付配置里有什么就显示什么';
+    payWrap.parentNode.insertBefore(tip, payWrap);
+    var PAY=[{n:'支付宝',c:'sn-alipay',g:'支',on:true},{n:'微信支付',c:'sn-wechat',g:'微',on:true},{n:'VQR',c:'sn-vqr',g:'V',on:false}];
+    payWrap.innerHTML=PAY.map(function(o){
+      return '<label class="pa-i'+(o.on?' on':'')+'"><input type="checkbox"'+(o.on?' checked':'')+'>'
+        +'<span class="pa-box"></span><span class="sn-pay-logo '+o.c+'">'+o.g+'</span>'
+        +'<span class="pa-nm">'+o.n+'</span></label>';
+    }).join('');
+    [].slice.call(payWrap.querySelectorAll('input')).forEach(function(box){
+      box.addEventListener('change',function(){ box.parentNode.classList.toggle('on',box.checked); });
+    });
+  } else {
+    // 兼容原始 payment-options
+    var payH=byText(pane0,'.subsection-title','二维码支付');
+    if(payH){ payH.textContent='设备支付方式'; payH.insertAdjacentHTML('afterend','<p class="sn-tip pay-tip">租户支付配置里有什么就显示什么</p>'); }
+    var opts=pane0.querySelector('.payment-options');
+    if(opts){
+      var map={'WeChat Pay':['微','微信支付','sn-wechat'],'Alipay':['支','支付宝','sn-alipay'],'ViteQR':['V','VQR','sn-vqr']};
+      [].slice.call(opts.querySelectorAll('.payment-option')).forEach(function(lab){
+        var t=(lab.textContent||'').trim(), m=map[t];
+        if(m) lab.innerHTML='<input type="checkbox"><span class="sn-pay-logo '+m[2]+'">'+m[0]+'</span><span>'+m[1]+'</span>';
+      });
+    }
+  }
+
+  // 固件：标记并移到设备信息末尾，默认隐藏（由导航单独进入）
+  var fw=sectionByTitle(pane0,'固件');
+  if(fw){ fw.classList.add('sn-fw-section'); pane0.appendChild(fw); }
+
+  /* ---------- 2. 运营配置：按文档补充 ---------- */
+  if(pane1){
+    var mo=pane1.querySelector('.mo')||pane1;
+    var info=doc.createElement('section');
+    info.className='sec sn-inject';
+    info.innerHTML='<div class="sec-hd"><span class="sec-idx">·</span><h2>运营信息</h2><span class="sn-tag">现制类机器</span></div>'
+      +'<div class="blk"><span class="lb">库存管理模式</span><div class="inp"><select><option>管理</option></select></div></div>'
+      +'<div class="blk"><span class="lb">供水方式</span><div class="inp"><select><option>桶装水供水</option><option>市政供水</option></select></div></div>'
+      +'<p class="hint">现制类机器需要选择库存管理模式与供水方式。</p>';
+    mo.insertBefore(info, mo.firstChild);
+    var biz=byInc(pane1,'.sec-hd h2','营业信息');
+    if(biz){ var bsec=biz.closest('.sec')||biz.parentNode; if(bsec) bsec.insertAdjacentHTML('beforeend','<p class="hint">位置、邮箱、电话、营业时间（关联此设备自动开关机）在帮助里显示。</p>'); }
+    var own=byInc(pane1,'.sec-hd h2','运营负责人'); if(own) own.textContent='所属信息';
+    var secu=byInc(pane1,'.sec-hd h2','终端安全'); if(secu) secu.textContent='设备安全';
+    var tax=doc.createElement('section');
+    tax.className='sec sn-inject';
+    tax.innerHTML='<div class="sec-hd"><span class="sec-idx">05</span><h2>其他设置</h2></div>'
+      +'<div class="blk"><span class="lb">税</span><div class="inp"><input type="text" value="0" placeholder="0"><span class="sn-unit">%</span></div><p class="hint">默认为 0，填写后商品的价格自动乘以此系数。</p></div>';
+    mo.appendChild(tax);
+  }
+
+  /* ---------- 3. 设备运维：三个 Tab 合并为二级标签页 ---------- */
+  var subnav=doc.createElement('div');
+  subnav.className='sn-subnav';
+  var SUBS=['告警记录','设备日志','远程日志','远程升级'];
+  subnav.innerHTML=SUBS.map(function(t,i){ return '<button type="button" class="sn-sub" data-sub="'+i+'">'+t+'</button>'; }).join('');
+  shell.insertBefore(subnav, db);
+  if(pane4){
+    var ar=pane4.querySelector('.alert-records');
+    if(ar){
+      var sum=doc.createElement('div');
+      sum.className='sn-alert-summary';
+      sum.innerHTML='<div class="sn-as-item"><span>严重告警</span><b>0</b></div>'
+        +'<div class="sn-as-item"><span>警告告警</span><b>0</b></div>'
+        +'<div class="sn-as-item"><span>提示告警</span><b>0</b></div>'
+        +'<div class="sn-as-state">当前设备状态：无告警</div>';
+      ar.insertBefore(sum, ar.firstChild);
+    }
+  }
+  var snSub=0;
+  function applySub(){
+    if(pane4){
+      var a=pane4.querySelector('.alert-records'), c=pane4.querySelector('.communication-logs');
+      if(a) a.style.display=(snSub===0||snSub>=2)?'':'none';
+      if(c) c.style.display=(snSub===1||snSub>=2)?'':'none';
+    }
+    [].slice.call(subnav.querySelectorAll('.sn-sub')).forEach(function(b){
+      b.classList.toggle('on', +b.getAttribute('data-sub')===snSub);
+    });
+  }
+  subnav.addEventListener('click', function(e){
+    var b=e.target.closest('.sn-sub');
+    if(!b) return;
+    snSub=+b.getAttribute('data-sub');
+    var no=(snSub===0||snSub===1)?4:(snSub===2?5:6);
+    var tab=doc.querySelector('.drawer-tab[data-tab="'+no+'"]');
+    if(tab) tab.click();
+    applySub();
+  });
+
+  /* ---------- 4. 导航：设备运维合并、固件移到最后 ---------- */
+  var opsGroup=null;
+  [].slice.call(nav.querySelectorAll('.sn-group')).forEach(function(g){
+    var hd=g.querySelector('.sn-group__hd');
+    if(hd&&(hd.textContent||'').indexOf('设备运维')>=0) opsGroup=g;
+  });
+  var icoOps='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>';
+  var icoFw='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v5M15 2v5M9 17v5M15 17v5M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>';
+  if(opsGroup){
+    var items=opsGroup.querySelector('.sn-group__items');
+    if(items) items.innerHTML='<button type="button" class="sn-item" data-sn="4">'+icoOps+'<span>设备运维</span></button>';
+  }
+  var fwItem=doc.createElement('button');
+  fwItem.type='button'; fwItem.className='sn-item'; fwItem.setAttribute('data-sn','7');
+  fwItem.innerHTML=icoFw+'<span>固件</span>';
+  nav.appendChild(fwItem);
+
+  function showFw(){
+    var tab0=doc.querySelector('.drawer-tab[data-tab="0"]');
+    if(tab0) tab0.click();
+    pane0.classList.add('sn-fw-view');
+    db.classList.add('sn-fw-mode');
+  }
+  nav.addEventListener('click', function(e){
+    var f=e.target.closest('[data-sn="7"]');
+    if(f){ e.stopPropagation(); e.preventDefault(); showFw(); return; }
+    var info=e.target.closest('[data-sn="0"]');
+    if(info){ pane0.classList.remove('sn-fw-view'); db.classList.remove('sn-fw-mode'); }
+    if(e.target.closest('[data-sn="4"]')) snSub=0;
+  }, true);
+
+  /* ---------- 5. 同步：高亮 / 二级栏 / 底栏 ---------- */
+  function sync2(){
+    var i;
+    if(pane0.classList.contains('sn-fw-view')) i=7;
+    else {
+      var act=doc.querySelector('.md-pane.on');
+      i=act?(+act.getAttribute('data-tab')||0):0;
+    }
+    if(i!==7 && pane0.classList.contains('sn-fw-view')) pane0.classList.remove('sn-fw-view');
+    if(i!==7) db.classList.remove('sn-fw-mode');
+    var isOps=i>=4&&i<=6;
+    subnav.classList.toggle('on', isOps);
+    if(isOps){ snSub=i-4; applySub(); }
+    [].slice.call(nav.querySelectorAll('.sn-item')).forEach(function(b){
+      b.classList.toggle('sn-item--active', +b.getAttribute('data-sn')===i);
+    });
+    var foot=doc.querySelector('.drawer-footer');
+    if(foot){
+      var save=foot.querySelector('#mdSave');
+      // 复刻 sn-script 规则（可配置页显示），固件页隐藏
+      if(save) save.classList.toggle('sn-hide', !(i===0 || i===1 || i===2));
+      var cancelBtn=foot.querySelector('[data-md="close"]');
+      if(cancelBtn) cancelBtn.classList.toggle('sn-hide', (i===3 || i===7));
+      var acts2=foot.querySelector('.drawer-footer__actions');
+      // 与 sn-script 规则一致（概览/运维显示），固件页纯查看隐藏
+      if(acts2) acts2.classList.toggle('sn-hide', !(i===0 || i===4));
+    }
+  }
+  var mo2=new MutationObserver(function(){ sync2(); });
+  [].slice.call(doc.querySelectorAll('.md-pane')).forEach(function(p){ mo2.observe(p,{attributes:true,attributeFilter:['class']}); });
+  sync2();
+})();
+</script>
+
 </body>
 </html>

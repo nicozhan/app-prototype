@@ -8,7 +8,7 @@ import type { LucideIcon } from "lucide-react"
 import {
   Bell, Boxes, Building2, ChartColumn, CreditCard, Inbox,
   Layers3, LayoutDashboard, Megaphone, Package, ReceiptText, Settings,
-  ClipboardList, ChevronRight,
+  ChevronRight,
 } from "lucide-react"
 
 import {
@@ -53,7 +53,6 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { mod: "notification", label: "通知中心", icon: Inbox },
       { mod: "alert", label: "告警", icon: Bell },
-      { mod: "billing", label: "订阅与计费", icon: ClipboardList },
       { mod: "settings", label: "系统设置", icon: Settings },
     ],
   },
